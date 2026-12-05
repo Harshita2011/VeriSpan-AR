@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verispan-ar.local/schemas/frame.schema.json",
+  "title": "FrameRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sessionId",
+    "frameId",
+    "sceneEpoch",
+    "taskEpoch",
+    "viewportEpoch",
+    "poseEpoch",
+    "monotonicSubmitMs",
+    "viewport",
+    "projection",
+    "view",
+    "sourceIdentityMapRef",
+    "depthRef",
+    "geometryRef",
+    "complete"
+  ],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "sessionId": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "frameId": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "sceneEpoch": { "$ref": "common.schema.json#/$defs/nonNegInt" },
+    "taskEpoch": { "$ref": "common.schema.json#/$defs/nonNegInt" },
+    "viewportEpoch": { "$ref": "common.schema.json#/$defs/nonNegInt" },
+    "poseEpoch": { "$ref": "common.schema.json#/$defs/nonNegInt" },
+    "monotonicSubmitMs": { "$ref": "common.schema.json#/$defs/nonNegNumber" },
+    "viewport": { "$ref": "common.schema.json#/$defs/viewport" },
+    "projection": { "$ref": "common.schema.json#/$defs/matrix4" },
+    "view": { "$ref": "common.schema.json#/$defs/matrix4" },
+    "sourceIdentityMapRef": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "depthRef": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "geometryRef": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "complete": { "type": "boolean" },
+    "trackingValid": { "type": "boolean" },
+    "calibrationMode": {
+      "type": "string",
+      "enum": ["calibrated", "approximate", "simulated"]
+    }
+  }
+}

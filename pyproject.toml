@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verispan-ar-research"
+version = "0.1.0"
+description = "VeriSpan-AR independent Python oracle and offline experiment runner"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "numpy>=2.4,<3",
+  "scipy>=1.18,<2",
+  "pandas>=2.3,<3",
+  "matplotlib>=3.10,<4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.1,<10",
+  "ipykernel>=6.29",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["oracle*", "experiments*"]
+
+[tool.pytest.ini_options]
+testpaths = ["oracle/tests"]
+pythonpath = ["."]
+addopts = "-q"

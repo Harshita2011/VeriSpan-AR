@@ -1,0 +1,95 @@
+# VeriSpan-AR .gitignore
+# Protects credentials, local toolchains, build artifacts, raw camera media,
+# private datasets, and large experimental outputs.
+
+# --- Credentials, Secrets, and Environment Variables ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*secret*
+*credentials*
+secrets/
+credentials/
+
+# --- Node.js / TypeScript / Vite / Playwright ---
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+*.tsbuildinfo
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+blob-report/
+.playwright-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Python / Virtual Environments / Jupyter ---
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# --- Camera Recordings, Raw Media, and Private Captures ---
+*.mp4
+*.webm
+*.avi
+*.mov
+*.mkv
+*.m4v
+*.wav
+*.flac
+recordings/
+captures/
+raw_video/
+live_captures/
+
+# --- Private Datasets, Confidential Drafts, and Bulky Raw Outputs ---
+fixtures/private/
+fixtures/raw/
+evidence/raw/
+evidence/*/raw/
+evidence/heldout/raw/
+experiments/outputs/
+*.parquet
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+*.jsonl.gz
+
+# --- Logs, OS, and Editor Artifacts ---
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

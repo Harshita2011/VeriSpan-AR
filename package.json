@@ -1,0 +1,26 @@
+{
+  "name": "verispan-ar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VeriSpan-AR: Frame-Aware Interaction Validation for Reliable Object Selection in Camera-Based Augmented Reality",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0 <23.0.0",
+    "npm": ">=8.19.0"
+  },
+  "scripts": {
+    "check:env": "node scripts/check-env.mjs",
+    "typecheck": "npm --workspace=@verispan/schema run typecheck && npm --workspace=@verispan/core run typecheck && npm --workspace=@verispan/web run typecheck",
+    "test": "npm --workspace=@verispan/schema run test && npm --workspace=@verispan/core run test",
+    "build": "npm --workspace=@verispan/web run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

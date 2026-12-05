@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verispan-ar.local/schemas/commit-result.schema.json",
+  "title": "CommitResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "outcome",
+    "reason",
+    "effectCount",
+    "idempotentReplay",
+    "originalOutcome",
+    "candidateSignature",
+    "decisionMs",
+    "recordedAtMs"
+  ],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "requestId": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "outcome": { "type": "string", "enum": ["ACCEPT", "DEFER", "REJECT"] },
+    "reason": {
+      "oneOf": [
+        { "$ref": "common.schema.json#/$defs/acceptReason" },
+        { "$ref": "common.schema.json#/$defs/nonAcceptReason" }
+      ]
+    },
+    "effectCount": { "type": "integer", "minimum": 0, "maximum": 1 },
+    "idempotentReplay": { "type": "boolean" },
+    "originalOutcome": { "type": "string", "enum": ["ACCEPT", "DEFER", "REJECT"] },
+    "appliedIdentity": { "$ref": "common.schema.json#/$defs/objectIdentity" },
+    "candidateSignature": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "decisionMs": {
+      "oneOf": [
+        { "$ref": "common.schema.json#/$defs/nonNegNumber" },
+        { "type": "null" }
+      ]
+    },
+    "recordedAtMs": { "$ref": "common.schema.json#/$defs/nonNegNumber" }
+  }
+}

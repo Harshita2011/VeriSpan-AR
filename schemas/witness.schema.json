@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verispan-ar.local/schemas/witness.schema.json",
+  "title": "WitnessRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "witnessId",
+    "tile",
+    "status",
+    "candidateSignature",
+    "evidenceSignature",
+    "validityWindowMs",
+    "dependencyKeys",
+    "numericalPolicy"
+  ],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "witnessId": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "tile": { "$ref": "common.schema.json#/$defs/halfOpenRect" },
+    "status": {
+      "type": "string",
+      "enum": ["CERTIFIED", "AMBIGUOUS", "UNKNOWN", "INVALIDATED"]
+    },
+    "identity": { "$ref": "common.schema.json#/$defs/typedObjectIdentity" },
+    "candidateSignature": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "evidenceSignature": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "validityWindowMs": { "$ref": "common.schema.json#/$defs/timeWindowMs" },
+    "dependencyKeys": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/nonEmptyString" }
+    },
+    "numericalPolicy": { "type": "string", "const": "v1_outward_exact" },
+    "reason": { "$ref": "common.schema.json#/$defs/nonAcceptReason" }
+  }
+}

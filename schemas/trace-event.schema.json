@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verispan-ar.local/schemas/trace-event.schema.json",
+  "title": "TraceEvent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "eventId", "monotonicMs", "type", "payload"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "eventId": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "monotonicMs": { "$ref": "common.schema.json#/$defs/nonNegNumber" },
+    "type": {
+      "type": "string",
+      "enum": [
+        "frame_submit",
+        "candidate_set",
+        "scene_patch",
+        "input_request",
+        "witness_update",
+        "commit_result",
+        "tracking_state",
+        "viewport_resize",
+        "worker_result",
+        "oracle_label"
+      ]
+    },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "frame_submit" } } },
+      "then": { "properties": { "payload": { "$ref": "frame.schema.json" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "candidate_set" } } },
+      "then": { "properties": { "payload": { "$ref": "candidate-set.schema.json" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "input_request" } } },
+      "then": { "properties": { "payload": { "$ref": "input-request.schema.json" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "witness_update" } } },
+      "then": { "properties": { "payload": { "$ref": "witness.schema.json" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "commit_result" } } },
+      "then": { "properties": { "payload": { "$ref": "commit-result.schema.json" } } }
+    }
+  ]
+}

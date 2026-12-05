@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verispan-ar.local/schemas/input-request.schema.json",
+  "title": "InputRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "candidateSignature",
+    "coordinate",
+    "action",
+    "policy",
+    "sceneEpoch",
+    "taskEpoch",
+    "viewportEpoch",
+    "poseEpoch",
+    "monotonicEventMs"
+  ],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "requestId": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "linkedRequestId": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "candidateSignature": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "frameId": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "coordinate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "x", "y"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["normalized", "css", "pixel"] },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    },
+    "action": { "type": "string", "enum": ["select", "hover", "activate", "confirm"] },
+    "policy": { "type": "string", "enum": ["latest", "historical", "exact", "witness", "interval"] },
+    "requestedIdentity": { "$ref": "common.schema.json#/$defs/objectIdentity" },
+    "sceneEpoch": { "$ref": "common.schema.json#/$defs/nonNegInt" },
+    "taskEpoch": { "$ref": "common.schema.json#/$defs/nonNegInt" },
+    "viewportEpoch": { "$ref": "common.schema.json#/$defs/nonNegInt" },
+    "poseEpoch": { "$ref": "common.schema.json#/$defs/nonNegInt" },
+    "monotonicEventMs": { "$ref": "common.schema.json#/$defs/nonNegNumber" }
+  }
+}

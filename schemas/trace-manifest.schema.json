@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verispan-ar.local/schemas/trace-manifest.schema.json",
+  "title": "TraceManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sessionId",
+    "mode",
+    "evidenceLevel",
+    "exploratoryOrHeldout",
+    "createdAtIso",
+    "rawImageryIncluded",
+    "eventCount"
+  ],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "sessionId": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "mode": {
+      "type": "string",
+      "enum": ["live_camera", "simulated_lab", "deterministic_replay", "benchmark"]
+    },
+    "evidenceLevel": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "implemented",
+        "tested_synthetic",
+        "tested_browser",
+        "tested_live_camera",
+        "heldout_validated"
+      ]
+    },
+    "exploratoryOrHeldout": {
+      "type": "string",
+      "enum": ["exploratory", "pilot", "heldout"]
+    },
+    "createdAtIso": { "type": "string", "format": "date-time" },
+    "gitRevision": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "configHash": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+    "rawImageryIncluded": { "type": "boolean" },
+    "eventCount": { "$ref": "common.schema.json#/$defs/nonNegInt" },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "generation", "eligible", "category"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/nonEmptyString" },
+          "generation": { "$ref": "common.schema.json#/$defs/nonNegInt" },
+          "eligible": { "type": "boolean" },
+          "category": { "$ref": "common.schema.json#/$defs/sourceIdentityCategory" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verispan-ar.local/schemas/common.schema.json",
+  "title": "VeriSpan-AR Common Schema Definitions",
+  "$defs": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "nonNegInt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "posInt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "nonNegNumber": {
+      "type": "number",
+      "minimum": 0
+    },
+    "viewport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "dpr"],
+      "properties": {
+        "width": { "$ref": "#/$defs/posInt" },
+        "height": { "$ref": "#/$defs/posInt" },
+        "dpr": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "halfOpenRect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x0", "y0", "x1", "y1"],
+      "properties": {
+        "x0": { "type": "number" },
+        "y0": { "type": "number" },
+        "x1": { "type": "number" },
+        "y1": { "type": "number" }
+      }
+    },
+    "timeWindowMs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["startMs", "endMs"],
+      "properties": {
+        "startMs": { "$ref": "#/$defs/nonNegNumber" },
+        "endMs": { "$ref": "#/$defs/nonNegNumber" }
+      }
+    },
+    "matrix4": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": { "type": "number" }
+    },
+    "sourceIdentityCategory": {
+      "type": "string",
+      "enum": ["SELECTABLE", "BACKGROUND", "BLOCKER", "HOLE", "MIXED", "UNKNOWN"]
+    },
+    "objectIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "generation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmptyString" },
+        "generation": { "$ref": "#/$defs/nonNegInt" }
+      }
+    },
+    "typedObjectIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "generation", "category"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmptyString" },
+        "generation": { "$ref": "#/$defs/nonNegInt" },
+        "category": { "$ref": "#/$defs/sourceIdentityCategory" }
+      }
+    },
+    "acceptReason": {
+      "type": "string",
+      "enum": [
+        "VERIFIED",
+        "BASELINE_LATEST",
+        "BASELINE_HISTORICAL",
+        "EXACT_AGREEMENT",
+        "WITNESS_CERTIFIED",
+        "INTERVAL_CERTIFIED"
+      ]
+    },
+    "nonAcceptReason": {
+      "type": "string",
+      "enum": [
+        "NO_TRACKING",
+        "UNKNOWN_PRESENTATION",
+        "INVALID_COORDINATE",
+        "CANDIDATE_CONFLICT",
+        "UNSUPPORTED_GEOMETRY",
+        "EXPIRED",
+        "STALE_EPOCH",
+        "GENERATION_MISMATCH",
+        "PERMISSION_DENIED",
+        "EVENT_GAP",
+        "DEADLINE",
+        "DUPLICATE",
+        "INTERNAL_ERROR"
+      ]
+    }
+  }
+}
