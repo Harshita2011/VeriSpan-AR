@@ -25,7 +25,6 @@ import type {
   InputRequest,
   Matrix4Tuple,
   ObjectIdentity,
-  PresentationCandidate,
   TimeWindowMs,
   TraceEvent,
   TraceManifest,

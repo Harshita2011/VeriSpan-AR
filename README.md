@@ -3,7 +3,7 @@
 **Frame-Aware Interaction Validation for Reliable Object Selection in Camera-Based Augmented Reality**
 
 > **Institution:** VIT Vellore · School of Computer Science and Engineering (SCOPE) · CSI4005 — Augmented and Virtual Reality
-> **Status:** Toolchain & Lockfiles Verified (`C01`–`C02` complete; schema, geometry engine, UI, oracle algorithms, and experiments are **not yet implemented**).
+> **Status:** `C01`–`C09` Complete — Gate 1 (`C01`–`C06`) plus `C07` procedural assembly scene, `C08` deterministic ID/depth buffer pass, and `C09` camera permission lifecycle (mock-tested; physical webcam checklist ready). Marker tracking, snapshots, witness/repair engine, and experiments are **not yet implemented** (`C10`–`C60`).
 > **Confidentiality:** Private internal research and coursework repository. Do not publish enabling details, create a public repository, or submit manuscripts/patents without explicit owner and institutional IP authorization.
 
 ---
@@ -97,23 +97,24 @@ VeriSpan-AR/
 | Python | `3.13.1` (`pip 26.2.1`) | Independent `oracle/`, `experiments/`, `notebooks/` |
 | Git | `2.47.1.windows.1` | Local version control (dedicated local `.git` pending owner setup) |
 
-### Setup & Working Commands (C02)
-Workspace lockfiles (`package-lock.json`), `pyproject.toml`, `.venv`, and cross-platform environment checks (`scripts/check-env.*`) are initialized. Remaining CI/lint (`C04`), Playwright E2E (`C06`), and experiment runner (`C46`) scripts are scheduled in downstream tickets.
+### Setup & Working Commands (Gate 1: `C01`–`C06`)
+Workspace lockfiles (`package-lock.json`), ESLint/CI workflow, `pyproject.toml`, `.venv`, Playwright E2E, and cross-platform checks (`scripts/check-env.*`, `scripts/verify-ci.mjs`) are operational. Remaining experiment runner (`C46`) scripts are scheduled in downstream tickets.
 
 **Available now (verified on Windows `10.0.26300`):**
 ```bash
 npm ci
 npm run check:env
+npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run test:e2e
+npm run verify:ci
 .\.venv\Scripts\python.exe -m pytest oracle
 ```
 
-**Planned for C04 / C06 / C46 (not yet implemented):**
+**Planned for C46 (not yet implemented):**
 ```bash
-npm run lint
-npm run test:e2e
 python -m experiments.run --config configs/smoke.json
 ```
 

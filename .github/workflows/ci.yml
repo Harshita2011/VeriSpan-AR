@@ -1,0 +1,82 @@
+name: VeriSpan-AR CI
+
+on:
+  push:
+    branches: ["main", "work/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-tests:
+    name: Lint, Typecheck, Unit Tests, Build & Python Oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Node dependencies from lockfile
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Python virtual environment dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -e ".[dev]"
+
+      - name: Check environment and pure-core boundaries
+        run: npm run check:env
+
+      - name: Lint TypeScript and JS workspaces
+        run: npm run lint
+
+      - name: Typecheck all workspaces
+        run: npm run typecheck
+
+      - name: Run headless unit tests (Vitest)
+        run: npm test
+
+      - name: Build production web bundle
+        run: npm run build
+
+      - name: Run independent Python oracle tests (Pytest)
+        run: .venv/bin/python -m pytest oracle
+
+      - name: Publish CI step summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### VeriSpan-AR Headless CI Summary"
+            echo "- Scope: Deterministic headless checks only (no physical webcam hardware in CI)."
+            echo "- Job status: \`${{ job.status }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-failure-diagnostics
+          path: |
+            apps/web/dist
+          retention-days: 7
+          if-no-files-found: ignore

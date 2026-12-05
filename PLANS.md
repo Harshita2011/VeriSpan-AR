@@ -1,7 +1,7 @@
 # PLANS.md — VeriSpan-AR Foundation Plan & Ticket Register
 
-> **Current Gate:** C03 — Shared schema and error taxonomy (**PASS** — schema `1.0.0` frozen)
-> **Next Ticket:** C04 — CI and quality tooling (C05 — Coordinate and timing primitives, and C06 — App shell and design tokens are now unblocked)
+> **Current Gate:** Gate 2 in progress — **`C07`, `C08`, `C09` PASS** (`C10` next)
+> **Next Ticket:** C10 — Marker tracking adapter spike (evaluating local RGB marker detector + ADR)
 
 ---
 
@@ -76,12 +76,13 @@ Per `docs/MASTER_PLAN.md` (S04, S05) and the target architecture:
 | D1 | **C01** | Repository discovery and private bootstrap | **PARTIAL / PUSH BLOCKED** | Isolated local `.git` initialized on `main`; `origin` (`VeriSpan.git`) tested **PUBLIC** via anonymous `git ls-remote` (`exit 0`) — owner must switch repo to **Private** before pushing |
 | D1 | **C02** | Toolchain and lockfiles | **PASS** | `npm ci`, `check:env`, `typecheck`, `vitest`, `vite build`, `pytest oracle` all passed (`exit 0`) |
 | D2 | **C03** | Shared schema and error taxonomy | **PASS** | Schema `1.0.0` frozen (`packages/schema/src/`, `schemas/*.json`); 8/8 schema tests passed |
-| D2 | **C04** | CI and quality tooling | Pending (Next) | C02 satisfied |
-| D3 | C05 | Coordinate and timing primitives | Pending | C03 satisfied |
-| D3 | C06 | App shell and design tokens | Pending | C02, C03 satisfied |
-| D3 | C05 | Coordinate and timing primitives | Pending | C03 |
-| D3 | C06 | App shell and design tokens | Pending | C02, C03 |
-| D4–D10 | C07–C18 | Procedural scene, ID buffer, webcam AR, snapshots, simulator, lab replay, D10 demo | Pending | C05, C06 (sequentially gated per master plan) |
+| D2 | **C04** | CI and quality tooling | **PASS** | `eslint.config.js`, `.github/workflows/ci.yml`, `scripts/verify-ci.mjs`; `--max-warnings=0` + failure probe passed |
+| D3 | **C05** | Coordinate and timing primitives | **PASS** | `coordinates.ts`, `time.ts`, [docs/architecture/coordinates.md](docs/architecture/coordinates.md); 12/12 core tests + `fast-check` property suites passed |
+| D3 | **C06** | App shell and design tokens | **PASS** | `AppShell.tsx`, `routes.ts`, `tokens.css`, `app.css`; Playwright `1440x900` & `390x844` screenshots + keyboard nav passed (`2/2`) |
+| D4–D10 | **C07** | Procedural assembly scene | **PASS** | `assembly.ts`, `AssemblyCanvas.tsx`, `fixtures/scenes/assembly.json`; 3/3 tests + `/lab` Three.js screenshot |
+| D4 | **C08** | Renderer identity and depth buffers | **PASS** | `idBuffer.ts`, `renderFrame.ts`; occlusion, background, depth-tie (`UNKNOWN`), and readback tests passed (`3/3`) |
+| D5 | **C09** | Camera permission lifecycle | **PASS (Mocked CI)** | `camera.ts`, `CameraPanel.tsx`, [docs/checklists/camera-manual.md](docs/checklists/camera-manual.md); 2/2 mocked `MediaDevices` tests passed; manual physical camera check pending |
+| D5–D10 | **C10**–C18 | Marker tracking spike, calibration, anchoring, snapshots, picking, Studio UI, simulator, Lab playback, D10 demo | Pending (Next: C10) | `C05`, `C07`–`C09` satisfied |
 | D11–D17 | C19–C32 | Python oracle, exact consensus, footprints, witnesses, proof, atomic commit, G1–G2 gate | Pending | C18 / C03–C31 |
 | D18–D21 | C33–C38 | Witness UI, replay IO, shelving scene, live adapter bounds, accessibility, D21 MVP gate | Pending | C32 |
 | D22–D27 | C39–C45 | Dependency graph, dirty bounds, incremental repair, baselines, strategy, workers, G3–G4 gate | Pending | C38 |
@@ -95,17 +96,28 @@ Per `docs/MASTER_PLAN.md` (S04, S05) and the target architecture:
 - **ADR-001 (C02, Implemented):** Pinned `typescript ~5.9.3` (`<6.1.0` for `typescript-eslint` peer compatibility in C04), `vite ^8.4.1`, `vitest ^5.1.2`, `react ^19.3.1`, `three ^0.187.0` on Node `v22.13.0` / npm `8.19.4`, and Python `3.13.1` `.venv` with `numpy`, `scipy`, `pandas`, `matplotlib`, `pytest`, `ipykernel`; root workspace scripts explicitly chain workspaces (`&&`) to avoid npm `8.19.4` `--workspaces` exit-code masking.
 
 - **ADR-002 (C03, Implemented):** Froze schema version `1.0.0` (`packages/schema/src/`, `schemas/*.json`) with zero external runtime dependencies; enforced separation between witness states (`CERTIFIED`, `AMBIGUOUS`, `UNKNOWN`, `INVALIDATED`), commit outcomes (`ACCEPT`, `DEFER`, `REJECT`), and source identity categories (`SELECTABLE`, `BACKGROUND`, `BLOCKER`, `HOLE`, `MIXED`, `UNKNOWN`).
+- **ADR-003 (C04, Implemented):** Enforced pure-core and dependency-free schema import boundaries via ESLint `no-restricted-imports`, banned `eval`/implied-eval, and gated CI on headless lint, typecheck, Vitest, Vite build, and `pytest oracle`.
+- **ADR-004 (C05, Implemented):** Typed coordinate separation (`NormalizedPoint`, `CssPoint`, `PixelPoint`) with half-open `[0, width) x [0, height)` bounds, pixel centers `(col + 0.5, row + 0.5)`, right-handed `-Z` camera positive depth, and monotonic session-relative timing (`MonotonicMs`).
+- **ADR-005 (C06, Implemented):** Implemented responsive `AppShell` (`minmax(64px, auto)` top bar row so mobile wrapping never overlaps workspace), light/dark theme tokens (`#087E83` teal, `#F5F8FB` surface), non-color status/legend patterns, and explicit `NO_PROXY` loopback bypass in Playwright config.
+- **ADR-006 (C08, Implemented):** Enforced `antialias: false`, `samples: 0`, `NoBlending`, `NearestFilter`, opaque-only geometry, and `depthTieEpsilonMeters = 1e-9` fail-closed `UNKNOWN` semantics for deterministic ID/depth buffers.
 
 ---
 
 ## 4. Evidence Locations & Capabilities Status
 - **Authoritative specification:** `VeriSpan-AR_Codex_Master_Plan.md` and `docs/MASTER_PLAN.md` (SHA-256 verified identical in C01).
-- **Toolchain & workspace smoke (C02):** `package.json`, `package-lock.json`, `pyproject.toml`, `scripts/check-env.*`, `packages/core/src/index.test.ts`, `oracle/tests/test_smoke.py`.
-- **Shared schema & error taxonomy (C03):** `packages/schema/src/{version,taxonomy,types,validation,index}.ts`, `packages/schema/src/schema.test.ts`, `schemas/*.json`.
+- **Toolchain & CI (`C02`, `C04`):** `package.json`, `package-lock.json`, `pyproject.toml`, `eslint.config.js`, `.github/workflows/ci.yml`, `scripts/check-env.*`, `scripts/verify-ci.mjs`.
+- **Shared schema (`C03`):** `packages/schema/src/{version,taxonomy,types,validation,index}.ts`, `packages/schema/src/schema.test.ts`, `schemas/*.json`.
+- **Coordinates & timing (`C05`):** `packages/core/src/geometry/{coordinates,time,index}.ts`, `packages/core/src/geometry/*.test.ts`, `docs/architecture/coordinates.md`.
+- **AppShell & responsive QA (`C06`):** `apps/web/src/ui/`, `apps/web/src/styles/`, `apps/web/e2e/app-shell.spec.ts`, `test-results/c06-desktop-1440x900.png`, `test-results/c06-mobile-390x844.png`.
+- **Procedural assembly, ID/depth buffers & camera lifecycle (`C07`–`C09`):** `fixtures/scenes/assembly.json`, `apps/web/src/render/`, `apps/web/src/ar/`, `docs/checklists/camera-manual.md`, `test-results/c07-lab-assembly-1440x900.png`.
 - **Capability matrix:**
-  - Isolated repo, toolchain lockfiles & smoke builds (`C01`–`C02`): `Tested` (local smoke build + `vitest` + `pytest` + `npm ci`)
+  - Isolated repo, toolchain lockfiles & CI (`C01`–`C02`, `C04`): `Tested` (`npm ci`, `eslint --max-warnings=0`, `verify:ci`, `pytest oracle`)
   - Versioned shared schema & strict runtime validation (`C03`): `Tested` (8/8 unit/round-trip/rejection tests passing)
-  - Camera marker registration & live AR studio: `Proposed`
+  - Coordinate & monotonic timing primitives (`C05`): `Tested` (12/12 unit + `fast-check` property tests passing)
+  - Responsive accessible AppShell & design tokens (`C06`): `Tested browser` (Playwright `1440x900` & `390x844`, keyboard nav, zero overflow)
+  - Procedural assembly scene & deterministic ID/depth buffer (`C07`–`C08`): `Tested synthetic` + `Tested browser` (`/lab` WebGL Three.js render)
+  - Camera permission lifecycle (`C09`): `Tested synthetic` (mocked `MediaDevices`; manual physical webcam check documented in `docs/checklists/camera-manual.md`)
+  - Marker registration & webcam AR anchoring (`C10`–`C12`): `Proposed`
   - Immutable snapshots & candidate presentation bounds: `Proposed`
   - Exact consensus, geometric witnesses & incremental repair: `Proposed`
   - Independent Python oracle & differential suite: `Proposed`
@@ -116,19 +128,17 @@ Per `docs/MASTER_PLAN.md` (S04, S05) and the target architecture:
 
 ## 5. Verification & Target Command Registry
 
-### Executed in C01 & C02
-- `git init -b main; git remote add origin https://github.com/Harshita2011/VeriSpan.git` -> exit `0` (detached from `C:\Users\aniru\.git`).
-- `Get-FileHash VeriSpan-AR_Codex_Master_Plan.md, docs\MASTER_PLAN.md -Algorithm SHA256` -> exit `0` (`EF47592D99AC188FC53392F95D06ECA97031C78F64E4C93109569DA487A27EC8`).
-- `npm ci --no-audit --no-fund` -> exit `0` (57 packages installed cleanly from `package-lock.json`).
-- `npm run check:env` -> exit `0` (`PASS`, OS `Windows_NT 10.0.26300 (win32 x64)`, Node `v22.13.0`, npm `8.19.4`, Python `3.13.1` `.venv`).
-- `npm run typecheck` -> exit `0` (`@verispan/schema`, `@verispan/core`, `@verispan/web`).
-- `npm test` -> exit `0` (`vitest run`: `1 passed (1)` in `@verispan/core`).
-- `npm run build` -> exit `0` (`vite build`: 16 modules, `apps/web/dist/` generated).
-- `pwsh -File scripts/check-env.ps1` -> exit `0` (`check:env` + `.venv\Scripts\python.exe -m pytest oracle`: `1 passed in 2.01s`).
+### Executed through Gate 1 (`C01`–`C06`)
+- `npm run check:env` -> exit `0` (`PASS`)
+- `npm run lint` (`eslint . --max-warnings=0`) -> exit `0`
+- `npm run typecheck` -> exit `0` (`@verispan/schema`, `@verispan/core`, `@verispan/web`)
+- `npm test` -> exit `0` (`@verispan/schema`: 8/8; `@verispan/core`: 12/12)
+- `npm run build` -> exit `0` (`vite build`: 27 modules -> `apps/web/dist/`)
+- `npm run test:e2e` -> exit `0` (Playwright: 2/2 passed at `1440x900` & `390x844`)
+- `npm run verify:ci` -> exit `0` (`PASS`, `failurePathExitedNonZero: true`)
+- `pwsh -File scripts/check-env.ps1` -> exit `0` (`check:env` + `.venv` `pytest oracle`: `1 passed`)
 
-### Target Commands (Remaining Tickets — C04 / C06 / C46)
-- `npm run lint` (`C04`)
-- `npm run test:e2e` (`C06` / Playwright)
+### Target Commands (Scheduled for `C46`)
 - `python -m experiments.run --config configs/smoke.json` (`C46`)
 
 ---

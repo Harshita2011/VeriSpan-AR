@@ -1,0 +1,163 @@
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { InspectorPanel } from "./components/InspectorPanel";
+import { ErrorBoundary, MarkerStatus, ModeBadge } from "./components/StatusPrimitives";
+import { TimelineBar } from "./components/TimelineBar";
+import { RouteContent } from "./pages/RouteViews";
+import { APP_ROUTES, resolveRouteFromPath, type AppRouteId } from "./routes";
+
+export function AppShell() {
+  const [routeId, setRouteId] = useState<AppRouteId>(() =>
+    resolveRouteFromPath(window.location.pathname).id
+  );
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [navOpen, setNavOpen] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [timelineCollapsed, setTimelineCollapsed] = useState(false);
+  const navButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const activeRoute = APP_ROUTES.find((r) => r.id === routeId) ?? APP_ROUTES[0]!;
+
+  useEffect(() => {
+    document.documentElement.dataset["theme"] = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRouteId(resolveRouteFromPath(window.location.pathname).id);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const navigateTo = useCallback((nextId: AppRouteId) => {
+    const target = APP_ROUTES.find((r) => r.id === nextId);
+    if (!target) return;
+    setRouteId(nextId);
+    setNavOpen(false);
+    if (window.location.pathname !== target.path) {
+      window.history.pushState({ routeId: nextId }, "", target.path);
+    }
+  }, []);
+
+  const handleNavKeyDown = (index: number, event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      const next = (index + 1) % APP_ROUTES.length;
+      navButtonRefs.current[next]?.focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      const prev = (index - 1 + APP_ROUTES.length) % APP_ROUTES.length;
+      navButtonRefs.current[prev]?.focus();
+    }
+  };
+
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main workspace
+      </a>
+
+      <header className="top-bar">
+        <div className="top-bar__group">
+          <button
+            type="button"
+            className="btn drawer-toggle drawer-toggle--nav"
+            onClick={() => setNavOpen((v) => !v)}
+            aria-expanded={navOpen}
+            aria-controls="primary-nav"
+          >
+            Menu
+          </button>
+          <span className="brand-mark">
+            <span className="brand-mark__dot" aria-hidden="true" />
+            <span>VeriSpan-AR</span>
+          </span>
+          <ModeBadge label={activeRoute.modeLabel} tone={activeRoute.modeTone} />
+          <MarkerStatus status="NO_TRACKING" />
+        </div>
+
+        <div className="top-bar__group">
+          <span className="badge" aria-label="Current frame">
+            Frame —
+          </span>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+            aria-label={`Toggle color theme (currently ${theme})`}
+          >
+            Theme: {theme === "light" ? "Light" : "Dark"}
+          </button>
+          <button
+            type="button"
+            className="btn drawer-toggle drawer-toggle--inspector"
+            onClick={() => setInspectorOpen((v) => !v)}
+            aria-expanded={inspectorOpen}
+            aria-controls="witness-inspector"
+          >
+            Inspector
+          </button>
+        </div>
+      </header>
+
+      <div className="workspace-grid">
+        <nav
+          id="primary-nav"
+          aria-label="Primary"
+          className={navOpen ? "side-nav side-nav--open" : "side-nav"}
+        >
+          <p className="side-nav__title">Workspaces</p>
+          <ul className="nav-list">
+            {APP_ROUTES.map((route, idx) => {
+              const active = route.id === routeId;
+              return (
+                <li key={route.id}>
+                  <button
+                    ref={(el) => {
+                      navButtonRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    className="nav-link"
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => navigateTo(route.id)}
+                    onKeyDown={(e) => handleNavKeyDown(idx, e)}
+                  >
+                    <span>{route.label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <main id="main-content" className="main-viewport" tabIndex={-1}>
+          <div className="sr-only" aria-live="polite">
+            Active workspace: {activeRoute.label}. {activeRoute.modeLabel}.
+          </div>
+          <div className="panel-card">
+            <h1 style={{ margin: "0 0 4px 0", fontSize: "18px" }}>{activeRoute.label}</h1>
+            <p className="muted-note">{activeRoute.summary}</p>
+          </div>
+          <ErrorBoundary>
+            <RouteContent
+              routeId={routeId}
+              theme={theme}
+              onToggleTheme={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+            />
+          </ErrorBoundary>
+        </main>
+
+        <InspectorPanel
+          isOpen={inspectorOpen}
+          onClose={() => setInspectorOpen(false)}
+          routeLabel={activeRoute.label}
+        />
+      </div>
+
+      <TimelineBar
+        collapsed={timelineCollapsed}
+        onToggle={() => setTimelineCollapsed((c) => !c)}
+      />
+    </div>
+  );
+}

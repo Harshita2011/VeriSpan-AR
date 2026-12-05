@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0.0",
+  "sceneId": "assembly-v1",
+  "defaultSeed": 42,
+  "camera": {
+    "kind": "orthographic",
+    "left": -1.6,
+    "right": 1.6,
+    "top": 0.9,
+    "bottom": -0.9,
+    "near": 0.1,
+    "far": 10.0,
+    "position": [0, 0, 3.0]
+  },
+  "taskPanel": {
+    "id": "panel-workcell",
+    "generation": 1,
+    "label": "Workcell Backplane",
+    "category": "BACKGROUND",
+    "eligible": false,
+    "sizeMeters": [2.8, 1.5, 0.08],
+    "basePosition": [0, 0, -0.45],
+    "colorHex": "#dce5ef"
+  },
+  "objects": [
+    {
+      "id": "part-alpha",
+      "generation": 1,
+      "label": "Part A · Torque Valve",
+      "category": "SELECTABLE",
+      "eligible": true,
+      "sizeMeters": [0.46, 0.34, 0.16],
+      "basePosition": [-0.55, 0.05, 0.0],
+      "motionAmplitude": [0.18, 0.12, 0.0],
+      "frequencyHz": 0.35,
+      "colorHex": "#087e83"
+    },
+    {
+      "id": "part-beta",
+      "generation": 1,
+      "label": "Part B · Safety Latch",
+      "category": "SELECTABLE",
+      "eligible": true,
+      "sizeMeters": [0.42, 0.32, 0.16],
+      "basePosition": [0.72, -0.04, 0.0],
+      "motionAmplitude": [0.14, 0.10, 0.0],
+      "frequencyHz": 0.28,
+      "colorHex": "#1c6b9a"
+    },
+    {
+      "id": "blocker-shield",
+      "generation": 1,
+      "label": "Opaque Guard Shield",
+      "category": "BLOCKER",
+      "eligible": false,
+      "sizeMeters": [0.52, 0.56, 0.12],
+      "basePosition": [-0.28, 0.0, 0.35],
+      "motionAmplitude": [0.38, 0.06, 0.0],
+      "frequencyHz": 0.42,
+      "colorHex": "#5c7086"
+    }
+  ]
+}

@@ -14,13 +14,24 @@
   },
   "scripts": {
     "check:env": "node scripts/check-env.mjs",
-    "typecheck": "npm --workspace=@verispan/schema run typecheck && npm --workspace=@verispan/core run typecheck && npm --workspace=@verispan/web run typecheck",
-    "test": "npm --workspace=@verispan/schema run test && npm --workspace=@verispan/core run test",
-    "build": "npm --workspace=@verispan/web run build"
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "npm --prefix packages/schema run typecheck && npm --prefix packages/core run typecheck && npm --prefix apps/web run typecheck",
+    "test": "npm --prefix packages/schema run test && npm --prefix packages/core run test && npm --prefix apps/web run test",
+    "build": "npm --prefix apps/web run build",
+    "test:e2e": "npm --prefix apps/web run test:e2e",
+    "verify:ci": "node scripts/verify-ci.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^22.13.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "fast-check": "^4.11.0",
+    "globals": "^17.15.0",
     "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
   }
 }
