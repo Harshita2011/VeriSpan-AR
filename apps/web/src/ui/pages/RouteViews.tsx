@@ -1,36 +1,33 @@
 import { NUMERICAL_POLICY_VERSION, SCHEMA_VERSION } from "@verispan/schema";
-import { CameraPanel } from "../../ar/CameraPanel";
-import { AssemblyCanvas } from "../../render/AssemblyCanvas";
+import type { UiDecisionSummary } from "../DecisionCard";
+import { Lab } from "../Lab";
+import { Replay } from "../Replay";
+import { Studio } from "../Studio";
 import { EmptyState } from "../components/StatusPrimitives";
 import type { AppRouteId } from "../routes";
 
 export function RouteContent({
   routeId,
   theme,
-  onToggleTheme
+  onToggleTheme,
+  onDecisionUpdate,
+  selectedWitnessId
 }: {
   routeId: AppRouteId;
   theme: "light" | "dark";
   onToggleTheme: () => void;
+  onDecisionUpdate: (decision: UiDecisionSummary) => void;
+  selectedWitnessId?: string | null | undefined;
 }) {
   switch (routeId) {
     case "studio":
-      return <CameraPanel />;
+      return <Studio onDecisionUpdate={onDecisionUpdate} />;
 
     case "lab":
-      return <AssemblyCanvas />;
+      return <Lab onDecisionUpdate={onDecisionUpdate} selectedWitnessId={selectedWitnessId} />;
 
     case "replay":
-      return (
-        <div className="viewport-frame">
-          <EmptyState
-            title="Replay Studio · Offline Trace Mode"
-            description="No JSONL trace file is loaded. Deterministic replay import and validation are scheduled for C34."
-            actionLabel="Import Trace JSONL"
-            disabledReason="Pending C34 replay importer"
-          />
-        </div>
-      );
+      return <Replay onDecisionUpdate={onDecisionUpdate} />;
 
     case "benchmarks":
       return (

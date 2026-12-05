@@ -1,0 +1,294 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Shared handwritten differential fixture for C19 Python oracle vs C20 TypeScript exact consensus.",
+  "frames": {
+    "f1": {
+      "width": 6,
+      "height": 4,
+      "complete": true,
+      "cells": [
+        { "category": "SELECTABLE", "id": "part-a", "generation": 1, "eligible": true },
+        { "category": "SELECTABLE", "id": "part-a", "generation": 1, "eligible": true },
+        { "category": "SELECTABLE", "id": "part-a", "generation": 1, "eligible": true },
+        { "category": "BLOCKER", "id": "guard", "generation": 1, "eligible": false },
+        { "category": "SELECTABLE", "id": "part-b", "generation": 1, "eligible": true },
+        { "category": "SELECTABLE", "id": "part-b", "generation": 1, "eligible": true },
+
+        { "category": "SELECTABLE", "id": "part-a", "generation": 1, "eligible": true },
+        { "category": "SELECTABLE", "id": "part-a", "generation": 1, "eligible": true },
+        { "category": "SELECTABLE", "id": "part-a", "generation": 1, "eligible": true },
+        { "category": "BLOCKER", "id": "guard", "generation": 1, "eligible": false },
+        { "category": "SELECTABLE", "id": "part-b", "generation": 1, "eligible": true },
+        { "category": "SELECTABLE", "id": "part-b", "generation": 1, "eligible": true },
+
+        { "category": "SELECTABLE", "id": "part-a", "generation": 1, "eligible": true },
+        { "category": "SELECTABLE", "id": "part-a", "generation": 1, "eligible": true },
+        { "category": "MIXED", "id": null, "generation": 0, "eligible": false },
+        { "category": "UNKNOWN", "id": null, "generation": 0, "eligible": false },
+        { "category": "BACKGROUND", "id": null, "generation": 0, "eligible": false },
+        { "category": "SELECTABLE", "id": "part-a", "generation": 2, "eligible": true },
+
+        { "category": "SELECTABLE", "id": "part-a", "generation": 1, "eligible": true },
+        { "category": "SELECTABLE", "id": "part-a", "generation": 1, "eligible": true },
+        { "category": "SELECTABLE", "id": "part-a", "generation": 1, "eligible": true },
+        { "category": "BACKGROUND", "id": null, "generation": 0, "eligible": false },
+        { "category": "SELECTABLE", "id": "part-b", "generation": 1, "eligible": true },
+        { "category": "SELECTABLE", "id": "part-b", "generation": 1, "eligible": true }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "integer_interior_accept",
+      "query": { "x": 1, "y": 1 },
+      "permissions": {},
+      "candidateSet": {
+        "schemaVersion": "1.0.0",
+        "signature": "sig-int-accept",
+        "sceneEpoch": 1,
+        "taskEpoch": 1,
+        "viewportEpoch": 1,
+        "poseEpoch": 1,
+        "complete": true,
+        "uncertaintyModel": "controlled_discrete",
+        "candidates": [
+          {
+            "candidateId": "c0",
+            "sourceFrameIds": ["f1"],
+            "transformModel": { "kind": "integer_shift", "dx": 0, "dy": 0 },
+            "filterSupport": { "kind": "nearest", "radiusPx": 0 },
+            "clippingRect": { "x0": 0, "y0": 0, "x1": 6, "y1": 4 },
+            "viewport": { "width": 6, "height": 4, "dpr": 1 },
+            "timingWindowMs": { "startMs": 0, "endMs": 16 },
+            "layerOrder": ["panel", "objects"],
+            "complete": true,
+            "provenance": "simulated"
+          },
+          {
+            "candidateId": "c1",
+            "sourceFrameIds": ["f1"],
+            "transformModel": { "kind": "integer_shift", "dx": 1, "dy": 1 },
+            "filterSupport": { "kind": "nearest", "radiusPx": 0 },
+            "clippingRect": { "x0": 0, "y0": 0, "x1": 6, "y1": 4 },
+            "viewport": { "width": 6, "height": 4, "dpr": 1 },
+            "timingWindowMs": { "startMs": 0, "endMs": 16 },
+            "layerOrder": ["panel", "objects"],
+            "complete": true,
+            "provenance": "simulated"
+          }
+        ]
+      },
+      "expected": { "outcome": "ACCEPT", "reason": "EXACT_AGREEMENT", "id": "part-a", "generation": 1 }
+    },
+    {
+      "name": "fractional_shift_nearest_accept",
+      "query": { "x": 1, "y": 1 },
+      "permissions": {},
+      "candidateSet": {
+        "schemaVersion": "1.0.0",
+        "signature": "sig-frac-accept",
+        "sceneEpoch": 1,
+        "taskEpoch": 1,
+        "viewportEpoch": 1,
+        "poseEpoch": 1,
+        "complete": true,
+        "uncertaintyModel": "controlled_fractional",
+        "candidates": [
+          {
+            "candidateId": "cf",
+            "sourceFrameIds": ["f1"],
+            "transformModel": { "kind": "fractional_translation", "dx": 0.25, "dy": 0.25 },
+            "filterSupport": { "kind": "nearest", "radiusPx": 0 },
+            "clippingRect": { "x0": 0, "y0": 0, "x1": 6, "y1": 4 },
+            "viewport": { "width": 6, "height": 4, "dpr": 1 },
+            "timingWindowMs": { "startMs": 0, "endMs": 16 },
+            "layerOrder": ["panel", "objects"],
+            "complete": true,
+            "provenance": "simulated"
+          }
+        ]
+      },
+      "expected": { "outcome": "ACCEPT", "reason": "EXACT_AGREEMENT", "id": "part-a", "generation": 1 }
+    },
+    {
+      "name": "fractional_near_mixed_defers",
+      "query": { "x": 1, "y": 1 },
+      "permissions": {},
+      "candidateSet": {
+        "schemaVersion": "1.0.0",
+        "signature": "sig-frac-mixed",
+        "sceneEpoch": 1,
+        "taskEpoch": 1,
+        "viewportEpoch": 1,
+        "poseEpoch": 1,
+        "complete": true,
+        "uncertaintyModel": "controlled_fractional",
+        "candidates": [
+          {
+            "candidateId": "cb",
+            "sourceFrameIds": ["f1"],
+            "transformModel": { "kind": "fractional_translation", "dx": 0.25, "dy": -0.25 },
+            "filterSupport": { "kind": "bilinear", "radiusPx": 1 },
+            "clippingRect": { "x0": 0, "y0": 0, "x1": 6, "y1": 4 },
+            "viewport": { "width": 6, "height": 4, "dpr": 1 },
+            "timingWindowMs": { "startMs": 0, "endMs": 16 },
+            "layerOrder": ["panel", "objects"],
+            "complete": true,
+            "provenance": "simulated"
+          }
+        ]
+      },
+      "expected": { "outcome": "DEFER", "reason": "UNKNOWN_PRESENTATION" }
+    },
+    {
+      "name": "blocker_conflict_defers",
+      "query": { "x": 3, "y": 0 },
+      "permissions": {},
+      "candidateSet": {
+        "schemaVersion": "1.0.0",
+        "signature": "sig-blk",
+        "sceneEpoch": 1,
+        "taskEpoch": 1,
+        "viewportEpoch": 1,
+        "poseEpoch": 1,
+        "complete": true,
+        "uncertaintyModel": "controlled_discrete",
+        "candidates": [
+          {
+            "candidateId": "c0",
+            "sourceFrameIds": ["f1"],
+            "transformModel": { "kind": "integer_shift", "dx": 0, "dy": 0 },
+            "filterSupport": { "kind": "nearest", "radiusPx": 0 },
+            "clippingRect": { "x0": 0, "y0": 0, "x1": 6, "y1": 4 },
+            "viewport": { "width": 6, "height": 4, "dpr": 1 },
+            "timingWindowMs": { "startMs": 0, "endMs": 16 },
+            "layerOrder": ["panel", "objects"],
+            "complete": true,
+            "provenance": "simulated"
+          }
+        ]
+      },
+      "expected": { "outcome": "DEFER", "reason": "CANDIDATE_CONFLICT" }
+    },
+    {
+      "name": "clipped_pixel_defers",
+      "query": { "x": 0, "y": 0 },
+      "permissions": {},
+      "candidateSet": {
+        "schemaVersion": "1.0.0",
+        "signature": "sig-clip",
+        "sceneEpoch": 1,
+        "taskEpoch": 1,
+        "viewportEpoch": 1,
+        "poseEpoch": 1,
+        "complete": true,
+        "uncertaintyModel": "controlled_discrete",
+        "candidates": [
+          {
+            "candidateId": "c0",
+            "sourceFrameIds": ["f1"],
+            "transformModel": { "kind": "integer_shift", "dx": 0, "dy": 0 },
+            "filterSupport": { "kind": "nearest", "radiusPx": 0 },
+            "clippingRect": { "x0": 1, "y0": 0, "x1": 6, "y1": 4 },
+            "viewport": { "width": 6, "height": 4, "dpr": 1 },
+            "timingWindowMs": { "startMs": 0, "endMs": 16 },
+            "layerOrder": ["panel", "objects"],
+            "complete": true,
+            "provenance": "simulated"
+          }
+        ]
+      },
+      "expected": { "outcome": "DEFER", "reason": "INVALID_COORDINATE" }
+    },
+    {
+      "name": "permission_revoked_defers",
+      "query": { "x": 4, "y": 0 },
+      "permissions": { "part-b": false },
+      "candidateSet": {
+        "schemaVersion": "1.0.0",
+        "signature": "sig-perm",
+        "sceneEpoch": 1,
+        "taskEpoch": 1,
+        "viewportEpoch": 1,
+        "poseEpoch": 1,
+        "complete": true,
+        "uncertaintyModel": "controlled_discrete",
+        "candidates": [
+          {
+            "candidateId": "c0",
+            "sourceFrameIds": ["f1"],
+            "transformModel": { "kind": "integer_shift", "dx": 0, "dy": 0 },
+            "filterSupport": { "kind": "nearest", "radiusPx": 0 },
+            "clippingRect": { "x0": 0, "y0": 0, "x1": 6, "y1": 4 },
+            "viewport": { "width": 6, "height": 4, "dpr": 1 },
+            "timingWindowMs": { "startMs": 0, "endMs": 16 },
+            "layerOrder": ["panel", "objects"],
+            "complete": true,
+            "provenance": "simulated"
+          }
+        ]
+      },
+      "expected": { "outcome": "DEFER", "reason": "PERMISSION_DENIED" }
+    },
+    {
+      "name": "incomplete_candidate_set_defers",
+      "query": { "x": 1, "y": 1 },
+      "permissions": {},
+      "candidateSet": {
+        "schemaVersion": "1.0.0",
+        "signature": "sig-inc",
+        "sceneEpoch": 1,
+        "taskEpoch": 1,
+        "viewportEpoch": 1,
+        "poseEpoch": 1,
+        "complete": false,
+        "uncertaintyModel": "controlled_discrete",
+        "candidates": [
+          {
+            "candidateId": "c0",
+            "sourceFrameIds": ["f1"],
+            "transformModel": { "kind": "integer_shift", "dx": 0, "dy": 0 },
+            "filterSupport": { "kind": "nearest", "radiusPx": 0 },
+            "clippingRect": { "x0": 0, "y0": 0, "x1": 6, "y1": 4 },
+            "viewport": { "width": 6, "height": 4, "dpr": 1 },
+            "timingWindowMs": { "startMs": 0, "endMs": 16 },
+            "layerOrder": ["panel", "objects"],
+            "complete": true,
+            "provenance": "simulated"
+          }
+        ]
+      },
+      "expected": { "outcome": "DEFER", "reason": "UNKNOWN_PRESENTATION" }
+    },
+    {
+      "name": "unsupported_affine_defers",
+      "query": { "x": 1, "y": 1 },
+      "permissions": {},
+      "candidateSet": {
+        "schemaVersion": "1.0.0",
+        "signature": "sig-aff",
+        "sceneEpoch": 1,
+        "taskEpoch": 1,
+        "viewportEpoch": 1,
+        "poseEpoch": 1,
+        "complete": true,
+        "uncertaintyModel": "controlled_fractional",
+        "candidates": [
+          {
+            "candidateId": "c0",
+            "sourceFrameIds": ["f1"],
+            "transformModel": { "kind": "affine_unsupported", "dx": 0.5, "dy": 0.5 },
+            "filterSupport": { "kind": "bilinear", "radiusPx": 1 },
+            "clippingRect": { "x0": 0, "y0": 0, "x1": 6, "y1": 4 },
+            "viewport": { "width": 6, "height": 4, "dpr": 1 },
+            "timingWindowMs": { "startMs": 0, "endMs": 16 },
+            "layerOrder": ["panel", "objects"],
+            "complete": true,
+            "provenance": "simulated"
+          }
+        ]
+      },
+      "expected": { "outcome": "DEFER", "reason": "UNSUPPORTED_GEOMETRY" }
+    }
+  ]
+}

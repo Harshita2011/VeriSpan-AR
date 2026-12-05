@@ -1,7 +1,7 @@
 # PLANS.md — VeriSpan-AR Foundation Plan & Ticket Register
 
-> **Current Gate:** Gate 2 in progress — **`C07`, `C08`, `C09` PASS** (`C10` next)
-> **Next Ticket:** C10 — Marker tracking adapter spike (evaluating local RGB marker detector + ADR)
+> **Current Gate:** Gate 5 / G3–G4 Repair & Cost Gate Complete (**`C39`–`C45` PASS**, manual webcam check pending owner)
+> **Next Ticket:** C46 — Experiment runner and manifest (`experiments/run.py`, `configs/`, `experiments/manifest.py`) — start of Gate 6 / Days 28–35
 
 ---
 
@@ -82,10 +82,42 @@ Per `docs/MASTER_PLAN.md` (S04, S05) and the target architecture:
 | D4–D10 | **C07** | Procedural assembly scene | **PASS** | `assembly.ts`, `AssemblyCanvas.tsx`, `fixtures/scenes/assembly.json`; 3/3 tests + `/lab` Three.js screenshot |
 | D4 | **C08** | Renderer identity and depth buffers | **PASS** | `idBuffer.ts`, `renderFrame.ts`; occlusion, background, depth-tie (`UNKNOWN`), and readback tests passed (`3/3`) |
 | D5 | **C09** | Camera permission lifecycle | **PASS (Mocked CI)** | `camera.ts`, `CameraPanel.tsx`, [docs/checklists/camera-manual.md](docs/checklists/camera-manual.md); 2/2 mocked `MediaDevices` tests passed; manual physical camera check pending |
-| D5–D10 | **C10**–C18 | Marker tracking spike, calibration, anchoring, snapshots, picking, Studio UI, simulator, Lab playback, D10 demo | Pending (Next: C10) | `C05`, `C07`–`C09` satisfied |
-| D11–D17 | C19–C32 | Python oracle, exact consensus, footprints, witnesses, proof, atomic commit, G1–G2 gate | Pending | C18 / C03–C31 |
-| D18–D21 | C33–C38 | Witness UI, replay IO, shelving scene, live adapter bounds, accessibility, D21 MVP gate | Pending | C32 |
-| D22–D27 | C39–C45 | Dependency graph, dirty bounds, incremental repair, baselines, strategy, workers, G3–G4 gate | Pending | C38 |
+| D5 | **C10** | Marker tracking adapter spike | **PASS (Synthetic Smoke)** | `markerAdapter.ts`, [docs/adr/marker.md](docs/adr/marker.md) (`js-aruco2@2.0.0`, `ARUCO_MIP_36h12`); 4/4 detection, rotation, corner-order, and absent-marker tests passed; physical camera smoke pending |
+| D6 | **C11** | Calibration and projection | **PASS** | `calibration.ts`, `projection.ts`; `approximate` vs `calibrated` intrinsics, projection matrix, radial undistortion, `< 1e-4 px` synthetic reprojection RMS (`3/3` tests) |
+| D6 | **C12** | Webcam AR anchoring | **PASS (Synthetic + Browser E2E)** | `anchor.ts`, `StudioViewport.tsx`; poseEpoch reacquisition, loss hiding/blocking, and stale-select rejection (`anchor.test.ts` + Playwright `/studio` E2E; physical camera manual check pending) |
+| D7 | **C13** | Immutable frame snapshots | **PASS** | `frameStore.ts` (`ImmutableFrameStore`, deep freeze, defensive buffer copy, TTL expiry, FNV-1a checksum; `2/2` tests) |
+| D7 | **C14** | Current and historical picking | **PASS** | `picking.ts` (`pickFromFrameStore` latest vs historical, background/blocker/tie/resize/OOB handling; `2/2` tests) |
+| D8 | **C15** | Studio interaction UI | **PASS (Synthetic + Browser E2E)** | `Studio.tsx`, `DecisionCard.tsx`, live `InspectorPanel` sync; Playwright verified |
+| D8 | **C16** | Presentation simulator and realized oracle trace | **PASS** | `simulator.ts`, `fixtures/replay/aba-transient.json`; isolated `realizedTruth`, `882` exhaustive 1D cases (`0` consensus wrong; `2/2` tests) |
+| D9 | **C17** | Lab playback and timeline | **PASS** | `Lab.tsx`, `Timeline.tsx`; deterministic `SIMULATED` playback, seed/shift/delay/policy controls, Playwright `Step 3 / 5` verified |
+| D10 | **C18** | D10 demo acceptance and review | **PASS (Synthetic + Browser; Manual Webcam Pending)** | [docs/demo-d10.md](docs/demo-d10.md), [evidence/d10/manifest.json](evidence/d10/manifest.json) |
+| D11 | **C19** | Python independent discrete oracle | **PASS** | `oracle/discrete.py`, `oracle/tests/{test_discrete,test_differential_c20}.py`; `pytest` passed (`3/3` discrete + differential) |
+| D11 | **C20** | Exact consensus baseline (TS) | **PASS** | `packages/core/src/presentation/{exact,exact.test}.ts`; matches Python discrete oracle 100% |
+| D12 | **C21** | Inverse footprints & outward rounding | **PASS** | `packages/core/src/geometry/{footprint,footprint.test}.ts`; outward rounding + nearest/bilinear support (`2/2`) |
+| D12 | **C22** | Sound source-map join | **PASS** | `packages/core/src/geometry/{identity,identity.test}.ts`; associative/commutative conflict-preserving join (`2/2`) |
+| D13 | **C23** | Exact consensus pixel map | **PASS** | `packages/core/src/witness/pixelMap.ts`; cached exact grid lookup matches `evaluateExactConsensusAtPixel` |
+| D13 | **C24** | Tile witness summary | **PASS** | `packages/core/src/witness/tile.ts`; candidate timing window intersection + fail-closed OOB/edge ambiguity |
+| D14 | **C25** | Adaptive witness quadtree + fallback | **PASS** | `packages/core/src/witness/{tree,witness.test}.ts`; full pixel-grid equivalence + budget/epoch/expiry checks (`4/4`) |
+| D14 | **C26** | Witness soundness proof & counterexamples | **PASS** | [docs/proof.md](docs/proof.md), `fixtures/adversarial/c26_counterexamples.json`; O1/O2/O3 verified |
+| D15 | **C27** | Single atomic commit owner | **PASS** | `packages/core/src/commit/store.ts`; terminal idempotence, epoch & signature guards |
+| D15 | **C28** | Ordered event stream & worker fencing | **PASS** | `packages/core/src/commit/{events,workerProtocol}.ts`; `EVENT_GAP` + `GENERATION_MISMATCH` fencing |
+| D16 | **C29** | Python continuous rational oracle | **PASS** | `oracle/continuous.py`, `oracle/tests/test_continuous.py`; `fractions.Fraction` A-B-A & gap checks (`2/2`) |
+| D16 | **C30** | Restricted continuous tile certificate | **PASS** | `packages/core/src/witness/{interval,interval.test}.ts`; sub-tile certification vs whole-object baseline (`2/2`) |
+| D17 | **C31** | Policy adapter & user confirmation | **PASS** | `packages/core/src/commit/{policies,commit.test}.ts`, `apps/web/src/ui/ConfirmDialog.tsx` (`4/4`) |
+| D17 | **C32** | G1–G2 correctness gate | **PASS** | [docs/gates/g1-g2.md](docs/gates/g1-g2.md), [evidence/g1-g2/manifest.json](evidence/g1-g2/manifest.json); 57 Vitest + 7 Pytest (`exit 0`) |
+| D18 | **C33** | Witness overlay & keyboard inspector | **PASS** | `WitnessOverlay.tsx`, `witnessHelpers.ts`, `Inspector.tsx`; pointer-through, arrow nav & resize invalidation (`1/1` + E2E) |
+| D18 | **C34** | Replay JSONL IO & validation | **PASS** | `apps/web/src/replay/io.ts`, `Replay.tsx`; round-trip, malformed/oversized rejection, raw imagery excluded (`2/2` + E2E) |
+| D19 | **C35** | Second scene: dense shelving | **PASS** | `fixtures/scenes/shelving.json`, `apps/web/src/render/shelving.ts`; 3x4 bins, occluders, disjoint held-out seeds (`2/2` + E2E) |
+| D19 | **C36** | Live adapter candidate bounds | **PASS** | `apps/web/src/ar/candidateBuilder.ts`; `experimental_live` labeling, tracking loss/missing-bounds `DEFER`, controlled injection (`2/2`) |
+| D20 | **C37** | Accessibility & responsive completion | **PASS** | [docs/accessibility.md](docs/accessibility.md), `app.css`, `app-shell.spec.ts`; reduced motion, forced colors, `720x450` 200% zoom + `390x844` mobile |
+| D21 | **C38** | D21 integrated MVP gate | **PASS (Manual Webcam Pending)** | [docs/gates/mvp.md](docs/gates/mvp.md), [evidence/mvp/manifest.json](evidence/mvp/manifest.json); 64 Vitest + 2 E2E + 7 Pytest (`exit 0`) |
+| D22 | **C39** | Dependency graph & signature registry | **PASS** | `packages/core/src/witness/dependencies.ts`; tracks all signature dims + `obj:EMPTY` (`repair.deps.test.ts`) |
+| D22 | **C40** | Dirty influence bounds | **PASS** | `packages/core/src/witness/dirty.ts`; outward-rounded insert/delete/fractional/filter hulls + global fallback |
+| D23 | **C41** | Incremental repair implementation | **PASS** | `packages/core/src/witness/repair.ts`; atomic cloned-subtree repair + cache-free mode, `0` mismatches vs full rebuild |
+| D24 | **C42** | Lazy & vectorized baselines + `oracle/batch.py` | **PASS** | `packages/core/src/baselines/baselines.ts`, `oracle/batch.py`, `oracle/tests/test_batch.py`; full decision equality (`8/8` pytest) |
+| D25 | **C43** | Repair strategy & amortization policy | **PASS** | `packages/core/src/witness/strategy.ts`, `configs/pilot/repair_policy.json`; crossover + `ce <= cw` safety (`strategy.test.ts`) |
+| D26 | **C44** | Worker performance & memory budget | **PASS** | `packages/core/src/cacheBudget.ts`, `apps/web/src/workers/{witnessWorker,witnessWorkerClient}.ts`; LRU + `WorkerJobFence` (`workerClient.test.ts`) |
+| D27 | **C45** | G3–G4 repair and cost gate | **PASS** | [docs/gates/g3-g4.md](docs/gates/g3-g4.md), [evidence/repair/manifest.json](evidence/repair/manifest.json); 128×96 sweep + explicit negative strata |
 | D28–D35 | C46–C56 | Experiment runner, N01–N07 notebooks, frozen protocol, held-out run, Research gate | Pending | C45 |
 | D36–D42 | C57–C60 | Release QA, confidential claim chart, dossier, final handover | Pending | C56 |
 
@@ -100,6 +132,8 @@ Per `docs/MASTER_PLAN.md` (S04, S05) and the target architecture:
 - **ADR-004 (C05, Implemented):** Typed coordinate separation (`NormalizedPoint`, `CssPoint`, `PixelPoint`) with half-open `[0, width) x [0, height)` bounds, pixel centers `(col + 0.5, row + 0.5)`, right-handed `-Z` camera positive depth, and monotonic session-relative timing (`MonotonicMs`).
 - **ADR-005 (C06, Implemented):** Implemented responsive `AppShell` (`minmax(64px, auto)` top bar row so mobile wrapping never overlaps workspace), light/dark theme tokens (`#087E83` teal, `#F5F8FB` surface), non-color status/legend patterns, and explicit `NO_PROXY` loopback bypass in Playwright config.
 - **ADR-006 (C08, Implemented):** Enforced `antialias: false`, `samples: 0`, `NoBlending`, `NearestFilter`, opaque-only geometry, and `depthTieEpsilonMeters = 1e-9` fail-closed `UNKNOWN` semantics for deterministic ID/depth buffers.
+- **ADR-007 (C10, Implemented):** Selected `js-aruco2@2.0.0` (MIT, ~424 KB pure JS, `ARUCO_MIP_36h12`) in [docs/adr/marker.md](docs/adr/marker.md); verified canonical clockwise `[TL, TR, BR, BL]` corner ordering and `poseClaimed: false` until `C11` calibration.
+- **ADR-008 (C11–C12, Implemented):** Planar homography decomposition (`calibration.ts`, `projection.ts`) maps OpenCV plane to right-handed Three.js `-Z` camera frame; `approximate` intrinsics explicitly set `poseGuaranteeAllowed: false`; `MarkerAnchorController` increments `poseEpoch` on reacquisition and hides/blocks controls on loss.
 
 ---
 
@@ -109,7 +143,7 @@ Per `docs/MASTER_PLAN.md` (S04, S05) and the target architecture:
 - **Shared schema (`C03`):** `packages/schema/src/{version,taxonomy,types,validation,index}.ts`, `packages/schema/src/schema.test.ts`, `schemas/*.json`.
 - **Coordinates & timing (`C05`):** `packages/core/src/geometry/{coordinates,time,index}.ts`, `packages/core/src/geometry/*.test.ts`, `docs/architecture/coordinates.md`.
 - **AppShell & responsive QA (`C06`):** `apps/web/src/ui/`, `apps/web/src/styles/`, `apps/web/e2e/app-shell.spec.ts`, `test-results/c06-desktop-1440x900.png`, `test-results/c06-mobile-390x844.png`.
-- **Procedural assembly, ID/depth buffers & camera lifecycle (`C07`–`C09`):** `fixtures/scenes/assembly.json`, `apps/web/src/render/`, `apps/web/src/ar/`, `docs/checklists/camera-manual.md`, `test-results/c07-lab-assembly-1440x900.png`.
+- **Procedural assembly, ID/depth buffers & camera/marker adapters (`C07`–`C10`):** `fixtures/scenes/assembly.json`, `apps/web/src/render/`, `apps/web/src/ar/`, `docs/checklists/camera-manual.md`, `docs/adr/marker.md`, `test-results/c07-lab-assembly-1440x900.png`.
 - **Capability matrix:**
   - Isolated repo, toolchain lockfiles & CI (`C01`–`C02`, `C04`): `Tested` (`npm ci`, `eslint --max-warnings=0`, `verify:ci`, `pytest oracle`)
   - Versioned shared schema & strict runtime validation (`C03`): `Tested` (8/8 unit/round-trip/rejection tests passing)
@@ -117,11 +151,14 @@ Per `docs/MASTER_PLAN.md` (S04, S05) and the target architecture:
   - Responsive accessible AppShell & design tokens (`C06`): `Tested browser` (Playwright `1440x900` & `390x844`, keyboard nav, zero overflow)
   - Procedural assembly scene & deterministic ID/depth buffer (`C07`–`C08`): `Tested synthetic` + `Tested browser` (`/lab` WebGL Three.js render)
   - Camera permission lifecycle (`C09`): `Tested synthetic` (mocked `MediaDevices`; manual physical webcam check documented in `docs/checklists/camera-manual.md`)
-  - Marker registration & webcam AR anchoring (`C10`–`C12`): `Proposed`
-  - Immutable snapshots & candidate presentation bounds: `Proposed`
-  - Exact consensus, geometric witnesses & incremental repair: `Proposed`
-  - Independent Python oracle & differential suite: `Proposed`
-  - Atomic commit owner & worker fencing: `Proposed`
+  - Planar marker detection adapter (`C10`): `Tested synthetic` (`ARUCO_MIP_36h12` generated RGBA smoke tests 4/4; real webcam marker check pending)
+  - Calibration, projection & webcam AR anchoring (`C11`–`C12`): `Tested synthetic` + `Tested browser` (sub-pixel planar homography reprojection tests + Playwright `/studio` anchor/loss/reacquisition flow; physical webcam test pending)
+  - Immutable snapshots, picking & isolated simulator (`C13`–`C16`): `Tested synthetic` (`42/42` Vitest tests including 882-case 1D exhaustive simulator suite)
+  - Witness UI, Replay JSONL IO, Shelving Scene & Live Adapter (`C33`–`C38`): `Tested browser` ([docs/gates/mvp.md](docs/gates/mvp.md), Playwright `2/2`, Vitest web `23/23`; real physical webcam pending manual check)
+  - Independent Python discrete & continuous oracles (`C19`, `C29`): `Tested` (`pytest oracle`: `7/7` including differential and exact `Fraction` A-B-A checks)
+  - Exact consensus, footprints, sound join, adaptive witnesses & proofs (`C20`–`C26`, `C30`): `Tested synthetic` (`@verispan/core`: `33/33` tests across `12` test files)
+  - Atomic commit owner, worker fencing, policy router & G1–G2 gate (`C27`–`C28`, `C31`–`C32`): `Tested` ([docs/gates/g1-g2.md](docs/gates/g1-g2.md), `commit.test.ts` `4/4`)
+  - Dependency graph, dirty bounds, incremental repair, baselines, amortization strategy & fenced worker cache (`C39`–`C45`): `Tested synthetic` ([docs/gates/g3-g4.md](docs/gates/g3-g4.md), `@verispan/core` `16` test files / `39` tests, `oracle/batch.py` `8/8` pytest)
   - Reproducible experiment runner & notebooks `N01`–`N07`: `Proposed`
 
 ---

@@ -3,7 +3,7 @@
 **Frame-Aware Interaction Validation for Reliable Object Selection in Camera-Based Augmented Reality**
 
 > **Institution:** VIT Vellore · School of Computer Science and Engineering (SCOPE) · CSI4005 — Augmented and Virtual Reality
-> **Status:** `C01`–`C09` Complete — Gate 1 (`C01`–`C06`) plus `C07` procedural assembly scene, `C08` deterministic ID/depth buffer pass, and `C09` camera permission lifecycle (mock-tested; physical webcam checklist ready). Marker tracking, snapshots, witness/repair engine, and experiments are **not yet implemented** (`C10`–`C60`).
+> **Status:** Gate 2 / D10 Complete (`C01`–`C18`) — Studio marker anchoring, Research Lab deterministic playback, immutable snapshots, and 1D presentation simulator verified in automated browser/unit suites (`42/42` Vitest, `2/2` Playwright; manual physical webcam check documented). Independent Python oracle (`C19`), witness trees (`C23`–`C25`), atomic commit (`C27`), repair (`C41`), and benchmark notebooks (`C46`–`C56`) are **not yet implemented**.
 > **Confidentiality:** Private internal research and coursework repository. Do not publish enabling details, create a public repository, or submit manuscripts/patents without explicit owner and institutional IP authorization.
 
 ---

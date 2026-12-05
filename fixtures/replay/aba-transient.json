@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0.0",
+  "fixtureId": "aba-transient-v1",
+  "description": "Deterministic 5-frame A-B-A transient blocker sequence demonstrating clear -> occluded -> clear transition under seed 42.",
+  "seed": 42,
+  "frameTimesMs": [0, 300, 600, 900, 1200],
+  "targetCoordinateNorm": { "x": 0.33, "y": 0.48 },
+  "candidateShiftsPx": [
+    { "candidateId": "c-prev", "dx": -2, "dy": 0 },
+    { "candidateId": "c-nom", "dx": 0, "dy": 0 },
+    { "candidateId": "c-next", "dx": 2, "dy": 0 }
+  ]
+}

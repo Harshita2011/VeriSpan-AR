@@ -23,7 +23,7 @@ export function TimelineBar({
       </div>
       {!collapsed && (
         <div id="timeline-track" className="timeline-bar__track">
-          No recorded frames or events loaded. Deterministic timeline playback activates in C17 and C34.
+          Interactive simulation & deterministic JSONL trace timelines are active in Research Lab (/lab) and Replay Studio (/replay).
         </div>
       )}
     </section>

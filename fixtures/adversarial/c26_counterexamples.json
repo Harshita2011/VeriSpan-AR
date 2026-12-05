@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Minimized adversarial counterexamples demonstrating obligations O1-O3 (C26).",
+  "counterexamples": [
+    {
+      "id": "CE-01-missing-candidate",
+      "obligation": "O1_candidate_inclusion",
+      "strip1D": ["part-a#1", "part-a#1", "part-b#1", "part-b#1"],
+      "queryX": 2,
+      "realizedShiftDx": 1,
+      "incompleteCandidateShifts": [0],
+      "completeCandidateShifts": [0, 1],
+      "unguardedWrongDecision": "part-a#1",
+      "guardedOutcome": "DEFER"
+    },
+    {
+      "id": "CE-02-inward-rounding-fractional",
+      "obligation": "O2_outward_enclosure",
+      "strip1D": ["part-a#1", "part-a#1", "BLOCKER", "part-a#1"],
+      "queryX": 3,
+      "fractionalDx": 0.25,
+      "inwardRoundedSourceRange": [3, 4],
+      "outwardRoundedSourceRange": [2, 4],
+      "guardedOutcome": "DEFER"
+    },
+    {
+      "id": "CE-03-mixed-majority-vote",
+      "obligation": "O3_no_majority_vote",
+      "candidateIdentities": ["part-a#1", "part-a#1", "part-b#1"],
+      "guardedOutcome": "DEFER",
+      "reason": "CANDIDATE_CONFLICT"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "gate": "Gate 3 (C19-C32: G1-G2 Correctness Gate)",
+  "status": "PASS",
+  "scope": "bounded_controlled_models_only",
+  "physicalWebcamVerified": false,
+  "checks": {
+    "checkEnvExit": 0,
+    "lintExit": 0,
+    "typecheckExit": 0,
+    "vitestSchema": { "files": 1, "passed": 8, "failed": 0 },
+    "vitestCore": { "files": 12, "passed": 33, "failed": 0 },
+    "vitestWeb": { "files": 6, "passed": 16, "failed": 0 },
+    "viteBuildExit": 0,
+    "pytestOracle": { "collected": 7, "passed": 7, "failed": 0 }
+  },
+  "artifacts": [
+    "oracle/discrete.py",
+    "oracle/continuous.py",
+    "packages/core/src/geometry/identity.ts",
+    "packages/core/src/geometry/footprint.ts",
+    "packages/core/src/presentation/exact.ts",
+    "packages/core/src/witness/pixelMap.ts",
+    "packages/core/src/witness/tile.ts",
+    "packages/core/src/witness/tree.ts",
+    "packages/core/src/witness/interval.ts",
+    "packages/core/src/commit/store.ts",
+    "packages/core/src/commit/events.ts",
+    "packages/core/src/commit/workerProtocol.ts",
+    "packages/core/src/commit/policies.ts",
+    "apps/web/src/ui/ConfirmDialog.tsx",
+    "docs/proof.md",
+    "fixtures/public_synthetic/c19_c20_differential.json",
+    "fixtures/adversarial/c26_counterexamples.json",
+    "docs/gates/g1-g2.md"
+  ]
+}

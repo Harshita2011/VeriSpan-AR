@@ -1,0 +1,38 @@
+{
+  "gate": "Gate 4 (C33-C38: D21 Integrated MVP Gate)",
+  "status": "PASS",
+  "physicalWebcamVerified": false,
+  "coreInterfaceFrozen": true,
+  "checks": {
+    "checkEnvExit": 0,
+    "lintExit": 0,
+    "typecheckExit": 0,
+    "vitestSchema": { "files": 1, "passed": 8, "failed": 0 },
+    "vitestCore": { "files": 12, "passed": 33, "failed": 0 },
+    "vitestWeb": { "files": 10, "passed": 23, "failed": 0 },
+    "viteBuildExit": 0,
+    "playwrightE2E": { "passed": 2, "failed": 0 },
+    "verifyCiExit": 0,
+    "pytestOracle": { "collected": 7, "passed": 7, "failed": 0 }
+  },
+  "screenshots": [
+    "test-results/c12-studio-anchored-1440x900.png",
+    "test-results/c33-lab-witness-1440x900.png",
+    "test-results/c35-shelving-1440x900.png",
+    "test-results/c37-zoom200-720x450.png",
+    "test-results/c06-desktop-1440x900.png",
+    "test-results/c06-mobile-390x844.png"
+  ],
+  "artifacts": [
+    "apps/web/src/ui/WitnessOverlay.tsx",
+    "apps/web/src/ui/witnessHelpers.ts",
+    "apps/web/src/ui/Inspector.tsx",
+    "apps/web/src/replay/io.ts",
+    "apps/web/src/ui/Replay.tsx",
+    "fixtures/scenes/shelving.json",
+    "apps/web/src/render/shelving.ts",
+    "apps/web/src/ar/candidateBuilder.ts",
+    "docs/accessibility.md",
+    "docs/gates/mvp.md"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "gate": "D10",
+  "ticket": "C18",
+  "recordedAtIso": "2026-12-05T16:52:00+05:30",
+  "evidenceLevel": "tested_browser",
+  "physicalWebcamVerified": false,
+  "ownerSignOffPending": true,
+  "automatedChecks": {
+    "vitestSchema": { "passed": 8, "failed": 0 },
+    "vitestCore": { "passed": 18, "failed": 0 },
+    "vitestWeb": { "passed": 16, "failed": 0 },
+    "playwrightE2E": { "passed": 2, "failed": 0 },
+    "pytestOracleSmoke": { "passed": 1, "failed": 0 }
+  },
+  "artifacts": [
+    "docs/demo-d10.md",
+    "fixtures/scenes/assembly.json",
+    "fixtures/replay/aba-transient.json",
+    "test-results/c12-studio-anchored-1440x900.png",
+    "test-results/c17-lab-playback-1440x900.png",
+    "test-results/c06-desktop-1440x900.png",
+    "test-results/c06-mobile-390x844.png"
+  ],
+  "limitations": [
+    "Physical webcam capture and printed marker board tracking require manual verification on owner hardware.",
+    "Independent Python discrete/continuous oracle (C19, C29), geometric witnesses (C23-C25), atomic commit store (C27), and incremental repair (C41) belong to Gates 3-5."
+  ]
+}

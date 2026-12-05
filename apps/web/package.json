@@ -14,6 +14,7 @@
   "dependencies": {
     "@verispan/core": "0.1.0",
     "@verispan/schema": "0.1.0",
+    "js-aruco2": "^2.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

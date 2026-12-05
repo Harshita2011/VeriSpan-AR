@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import type { UiDecisionSummary } from "./DecisionCard";
 import { InspectorPanel } from "./components/InspectorPanel";
 import { ErrorBoundary, MarkerStatus, ModeBadge } from "./components/StatusPrimitives";
 import { TimelineBar } from "./components/TimelineBar";
@@ -13,6 +14,8 @@ export function AppShell() {
   const [navOpen, setNavOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [timelineCollapsed, setTimelineCollapsed] = useState(false);
+  const [decision, setDecision] = useState<UiDecisionSummary | null>(null);
+  const [selectedWitnessId, setSelectedWitnessId] = useState<string | null>(null);
   const navButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeRoute = APP_ROUTES.find((r) => r.id === routeId) ?? APP_ROUTES[0]!;
@@ -78,7 +81,7 @@ export function AppShell() {
 
         <div className="top-bar__group">
           <span className="badge" aria-label="Current frame">
-            Frame —
+            Frame {decision?.frameId ?? "—"}
           </span>
           <button
             type="button"
@@ -143,6 +146,8 @@ export function AppShell() {
               routeId={routeId}
               theme={theme}
               onToggleTheme={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+              onDecisionUpdate={setDecision}
+              selectedWitnessId={selectedWitnessId}
             />
           </ErrorBoundary>
         </main>
@@ -151,6 +156,8 @@ export function AppShell() {
           isOpen={inspectorOpen}
           onClose={() => setInspectorOpen(false)}
           routeLabel={activeRoute.label}
+          decision={decision}
+          onSelectWitness={setSelectedWitnessId}
         />
       </div>
 

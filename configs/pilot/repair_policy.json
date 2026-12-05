@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "frozenBeforeHoldout": true,
+  "description": "Pilot-calibrated repair amortization policy parameters (C43). Do not tune on heldout seeds.",
+  "profile": {
+    "buildCostMs": 2.8,
+    "maintenanceBaseMs": 0.15,
+    "maintenanceSlopeMs": 2.9,
+    "exactQueryCostMs": 0.18,
+    "cachedQueryCostMs": 0.015,
+    "hysteresisRatio": 1.05
+  },
+  "notes": [
+    "Incremental repair wins strictly when prior cache exists, global epochs are valid, dirtyFraction is low, and expected queries exceed crossover threshold.",
+    "Policy choice affects execution strategy only; decision outputs are invariant across modes."
+  ]
+}
