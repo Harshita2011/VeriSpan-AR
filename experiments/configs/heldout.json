@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "mode": "heldout",
+  "studyPartition": "heldout",
+  "protocolVersion": "1.0.0",
+  "description": "Frozen held-out evaluation benchmark (C53-C54). Strictly disjoint from smoke [501..502], pilot [601..605], assembly [42,77,108], and shelving tuning [201..203] seeds.",
+  "seeds": [701, 702, 703, 704, 705, 706, 707, 708],
+  "gridSizes": [
+    [32, 24],
+    [48, 36]
+  ],
+  "candidateCounts": [1, 3, 5],
+  "shiftRadiiPx": [0, 1, 2, 4],
+  "filterRadiiPx": [0, 1],
+  "missingCandidateRates": [0.0, 0.05, 0.2],
+  "trialsPerConfig": 5
+}

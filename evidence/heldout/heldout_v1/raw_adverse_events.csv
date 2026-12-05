@@ -1,0 +1,9 @@
+case_id,seed,endpoint_start_valid,endpoint_end_valid,interval_valid,reason,policy_label
+aba_transient_blocker,701,True,True,False,CANDIDATE_CONFLICT,interval_optional_policy
+aba_transient_blocker,702,True,True,False,CANDIDATE_CONFLICT,interval_optional_policy
+aba_transient_blocker,703,True,True,False,CANDIDATE_CONFLICT,interval_optional_policy
+aba_transient_blocker,704,True,True,False,CANDIDATE_CONFLICT,interval_optional_policy
+aba_transient_blocker,705,True,True,False,CANDIDATE_CONFLICT,interval_optional_policy
+aba_transient_blocker,706,True,True,False,CANDIDATE_CONFLICT,interval_optional_policy
+aba_transient_blocker,707,True,True,False,CANDIDATE_CONFLICT,interval_optional_policy
+aba_transient_blocker,708,True,True,False,CANDIDATE_CONFLICT,interval_optional_policy

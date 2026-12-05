@@ -1,0 +1,62 @@
+{
+  "heldoutAttempts": 5760,
+  "independentSeeds": 8,
+  "meanDeltaWrongReduction": 0.014063,
+  "bootstrap95CI": [
+    0.009549,
+    0.01875
+  ],
+  "wilcoxonStat": 36.0,
+  "wilcoxonOneSidedP": 0.003906,
+  "overallAcceptRetention": 0.89887,
+  "batchParityMismatches": 0,
+  "adverseAbaRejectedAll": true,
+  "strata": {
+    "blocker": {
+      "attempts": 1152,
+      "latestWrong": 0,
+      "exactWrong": 0,
+      "exactAccepts": 51,
+      "latestAccepts": 0,
+      "fisherP": 1.0,
+      "significantAtBonferroni0_01": false
+    },
+    "boundary": {
+      "attempts": 1152,
+      "latestWrong": 0,
+      "exactWrong": 0,
+      "exactAccepts": 108,
+      "latestAccepts": 0,
+      "fisherP": 1.0,
+      "significantAtBonferroni0_01": false
+    },
+    "empty": {
+      "attempts": 1152,
+      "latestWrong": 0,
+      "exactWrong": 0,
+      "exactAccepts": 0,
+      "latestAccepts": 0,
+      "fisherP": 1.0,
+      "significantAtBonferroni0_01": false
+    },
+    "interior": {
+      "attempts": 1152,
+      "latestWrong": 67,
+      "exactWrong": 0,
+      "exactAccepts": 921,
+      "latestAccepts": 1152,
+      "fisherP": 2.5221808927340032e-21,
+      "significantAtBonferroni0_01": true
+    },
+    "secondary_target": {
+      "attempts": 1152,
+      "latestWrong": 14,
+      "exactWrong": 0,
+      "exactAccepts": 991,
+      "latestAccepts": 1152,
+      "fisherP": 5.865779571697032e-05,
+      "significantAtBonferroni0_01": true
+    }
+  },
+  "adverseMissingCandidateExactWrong": 0
+}

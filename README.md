@@ -3,7 +3,7 @@
 **Frame-Aware Interaction Validation for Reliable Object Selection in Camera-Based Augmented Reality**
 
 > **Institution:** VIT Vellore · School of Computer Science and Engineering (SCOPE) · CSI4005 — Augmented and Virtual Reality
-> **Status:** Gate 2 / D10 Complete (`C01`–`C18`) — Studio marker anchoring, Research Lab deterministic playback, immutable snapshots, and 1D presentation simulator verified in automated browser/unit suites (`42/42` Vitest, `2/2` Playwright; manual physical webcam check documented). Independent Python oracle (`C19`), witness trees (`C23`–`C25`), atomic commit (`C27`), repair (`C41`), and benchmark notebooks (`C46`–`C56`) are **not yet implemented**.
+> **Status:** Gates 1–7 Complete (**`C01`–`C60`** Verified under Bounded Synthetic/CPU Scope — `71` Vitest tests, `10` Pytest tests, `2` Playwright E2E suites, `7` fresh-kernel notebooks `N01`–`N07`, and `5,760` held-out attempts; manual physical webcam capture & institutional IP review pending).
 > **Confidentiality:** Private internal research and coursework repository. Do not publish enabling details, create a public repository, or submit manuscripts/patents without explicit owner and institutional IP authorization.
 
 ---
@@ -22,47 +22,47 @@ Core research and engineering objectives:
 
 ---
 
-## Planned Product & UI Vision
+## Implemented Product & UI (`C06`–`C38`)
 
-The planned frontend (`apps/web`, to be built across `C06`–`C57`) is structured as a minimal, accessible spatial-computing research studio (light theme primary with optional dark theme, teal `#087E83` accent, neutral surfaces, 8 px grid, non-color status indicators, keyboard navigation):
+The local web application (`apps/web`) provides an accessible light/dark spatial-computing interface (teal `#087E83` accent, 8 px grid, non-color status indicators and SVG patterns, keyboard navigation):
 
-1. **AR Studio (`/studio`):** Live webcam feed (`getUserMedia`), marker registration status, calibration residual, registered 3D controls, witness overlay toggle, and explicit selection authorization states.
-2. **Research Lab (`/lab`):** Controlled synthetic scenes (`assembly`, `shelving`) with configurable camera/object motion, simulated presentation delays/shifts, and policy comparisons (explicitly labeled `SIMULATED`).
-3. **Replay Studio (`/replay`):** Deterministic frame-by-frame timeline replay of imported JSONL traces without camera access or network dependency.
-4. **Benchmark Dashboard (`/benchmarks`):** Visualization of imported measured traces and manifests (no fabricated or placeholder results).
-5. **Witness Inspector:** Inspection of object identity + generation, candidate presentation signatures, geometric witness bounds, dependency keys, and commit/deferral/rejection reason codes.
-6. **Settings & Documentation (`/settings`, `/about`):** Camera selection, calibration controls, accessibility preferences, privacy boundaries, and system diagnostics.
-
-*All UI views above are planned per `docs/MASTER_PLAN.md` and are not yet implemented.*
+1. **AR Studio (`/studio`):** Permission-gated webcam lifecycle (`getUserMedia`), `js-aruco2` planar marker tracking (`ARUCO_MIP_36h12`), homography calibration residual, pose-epoch anchored controls, and `experimental_live` candidate bounds (`candidateBuilder.ts`).
+2. **Research Lab (`/lab`):** Controlled synthetic scenes (`Assembly A-B-A` and `Dense Shelving 3×4`) with configurable delays/shifts, exact vs witness policies, interactive SVG-patterned `WitnessOverlay`, and isolated oracle truth verification (`SIMULATED`).
+3. **Replay Studio (`/replay`):** Schema-validated offline JSONL trace and manifest import/export (`rawImageryIncluded: false` enforced by default, 2 MiB safety cap).
+4. **Benchmarks (`/benchmarks`):** Preserves an honest empty state when no benchmark artifact is loaded (no placeholder or fabricated charts).
+5. **Witness Inspector (`Inspector.tsx`):** Arrow-key navigation across quadtree leaves showing `witnessId`, bounds, object ID/generation, candidate signature, provenance, validity window, and dependency keys.
+6. **Settings & Documentation (`/settings`, `/about`):** Theme switcher, schema/numerical-policy diagnostics (`1.0.0`, `v1_outward_exact`), privacy guarantees, and scope limits.
 
 ---
 
-## Planned Architecture
+## Architecture (`C01`–`C60` Implemented)
 
 ```text
 VeriSpan-AR/
 ├── apps/web/src/           # React + TypeScript + Vite + Three.js + Browser MediaDevices AR adapter
-│   ├── ui/                 # AppShell, Studio, Lab, Replay, Benchmarks, Inspector, Settings
-│   ├── ar/                 # Camera lifecycle, calibration, marker tracking, live candidate builder
-│   ├── render/             # Three.js scenes and deterministic ID/depth buffer passes
-│   ├── state/              # Session state and Web Worker orchestration
-│   └── replay/             # JSONL trace validation and deterministic replay
+│   ├── ui/                 # AppShell, Studio, Lab, Replay, Benchmarks, WitnessOverlay, Inspector, Settings
+│   ├── ar/                 # Camera lifecycle, calibration, projection, marker tracking, live candidate builder
+│   ├── render/             # Assembly & Dense Shelving scenes and deterministic ID/depth buffer passes
+│   ├── workers/            # Generation-fenced Web Worker pixel-map precomputation & LRU cache client
+│   └── replay/             # JSONL trace validation and deterministic replay IO
 ├── packages/
 │   ├── core/src/           # Pure TS mathematical engine (zero React/Three.js/DOM dependencies)
-│   │   ├── geometry/       # Coordinates, finite checks, fractional footprints, source eligibility
+│   │   ├── baselines/      # Matched ExactClick, VectorizedGrid, and LazyPointMemo baselines
+│   │   ├── geometry/       # Coordinates, finite checks, fractional footprints, sound source lattice
 │   │   ├── presentation/   # Immutable frame snapshots, picking, simulator, exact consensus
-│   │   ├── witness/        # Pixel maps, tiles, adaptive trees, interval certificates, repair
-│   │   └── commit/         # Synchronous atomic state owner, dedup ledger, worker fencing
-│   └── schema/             # Versioned data contracts and runtime validators
-├── oracle/                 # Independent Python discrete, rational-interval, and batch oracles
-├── experiments/            # Reproducible CPU benchmark runner and manifest generator
-├── notebooks/              # Seven CPU Jupyter notebooks (N01–N07)
-├── fixtures/               # Small deterministic public_synthetic fixtures and ignored private data
-├── configs/                # Smoke, pilot, and frozen held-out experiment configurations
+│   │   ├── witness/        # Pixel maps, tiles, adaptive trees, interval certificates, repair & strategy
+│   │   ├── commit/         # Synchronous atomic state owner, dedup ledger, worker job fencing
+│   │   └── cacheBudget.ts  # Deterministic LRU byte/entry/queue bounds
+│   └── schema/             # Frozen v1.0.0 data contracts and strict runtime validators
+├── oracle/                 # Independent Python discrete, rational-interval, and NumPy batch oracles
+├── experiments/            # Reproducible CPU benchmark runner, workload generator & notebook runners
+├── notebooks/              # Seven fresh-kernel CPU Jupyter notebooks (N01–N07)
+├── fixtures/               # Synthetic differential, A-B-A replay, and adversarial O1-O3 counterexamples
+├── configs/                # Smoke, pilot, repair policy, and frozen held-out configurations
 ├── schemas/                # JSON Schema definitions
 ├── scripts/                # Cross-platform environment and CI helpers
-├── docs/                   # MASTER_PLAN.md, architecture docs, ADRs, proofs, gates, IP dossier
-└── evidence/manifest/      # Checksummed experiment and gate manifests
+├── docs/                   # MASTER_PLAN.md, architecture docs, ADRs, proofs, gates, release QA, confidential IP docs
+└── evidence/               # Gate manifests, heldout runs, notebook plots/summaries, audit & final manifest
 ```
 
 ### Strict Separation Invariants
@@ -97,10 +97,8 @@ VeriSpan-AR/
 | Python | `3.13.1` (`pip 26.2.1`) | Independent `oracle/`, `experiments/`, `notebooks/` |
 | Git | `2.47.1.windows.1` | Local version control (dedicated local `.git` pending owner setup) |
 
-### Setup & Working Commands (Gate 1: `C01`–`C06`)
-Workspace lockfiles (`package-lock.json`), ESLint/CI workflow, `pyproject.toml`, `.venv`, Playwright E2E, and cross-platform checks (`scripts/check-env.*`, `scripts/verify-ci.mjs`) are operational. Remaining experiment runner (`C46`) scripts are scheduled in downstream tickets.
+### Setup & Verified Commands (`C01`–`C60`)
 
-**Available now (verified on Windows `10.0.26300`):**
 ```bash
 npm ci
 npm run check:env
@@ -110,17 +108,14 @@ npm test
 npm run build
 npm run test:e2e
 npm run verify:ci
-.\.venv\Scripts\python.exe -m pytest oracle
-```
-
-**Planned for C46 (not yet implemented):**
-```bash
-python -m experiments.run --config configs/smoke.json
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m experiments.run --config configs/smoke.json
 ```
 
 ---
 
 ## Governance & Documentation Index
 - [`AGENTS.md`](AGENTS.md) — Persistent rules for coding agents and independent review.
-- [`PLANS.md`](PLANS.md) — Foundation architecture plan, ticket register (`C01`–`C60`), gates, and unresolved issues.
-- [`docs/MASTER_PLAN.md`](docs/MASTER_PLAN.md) — Complete authoritative 100-page specification, 42-day roadmap, 20 system specs, 60 tickets, and 40 experimental protocols.
+- [`PLANS.md`](PLANS.md) — Ticket register (`C01`–`C60`), gate reviews, and unresolved items.
+- [`RELEASE_NOTES.md`](RELEASE_NOTES.md) & [`docs/handover.md`](docs/handover.md) — Final v1.0.0-rc1 summary and local operations guide.
+- [`docs/MASTER_PLAN.md`](docs/MASTER_PLAN.md) — Complete authoritative specification (`S01`–`S20`, `C01`–`C60`, `E01`–`E40`).

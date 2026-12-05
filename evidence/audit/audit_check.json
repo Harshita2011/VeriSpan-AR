@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "originalDir": "evidence\\heldout\\heldout_v1",
+  "reproDir": "evidence\\audit\\clean_repro_v1",
+  "verifiedLogicalRows": 5760,
+  "logicalIdentical": true,
+  "configSha256Match": true
+}

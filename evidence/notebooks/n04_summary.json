@@ -1,0 +1,8 @@
+{
+  "tsNodeRepairMedianMs": 7.243,
+  "tsNodeRebuildMedianMs": 11.291,
+  "tsNodeExact40MedianMs": 0.089,
+  "pythonNumpyBatchMedianMs": 0.1754,
+  "mismatches": 0,
+  "note": "Negative speedup observed vs exact-click at Q<=40 and global reset; positive node savings for spatial overlay maintenance at small dirty fraction."
+}

@@ -1,0 +1,3 @@
+case_id,seed,endpoint_start_valid,endpoint_end_valid,interval_valid,reason,policy_label
+aba_transient_blocker,501,True,True,False,CANDIDATE_CONFLICT,interval_optional_policy
+aba_transient_blocker,502,True,True,False,CANDIDATE_CONFLICT,interval_optional_policy

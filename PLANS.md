@@ -1,7 +1,7 @@
 # PLANS.md — VeriSpan-AR Foundation Plan & Ticket Register
 
-> **Current Gate:** Gate 5 / G3–G4 Repair & Cost Gate Complete (**`C39`–`C45` PASS**, manual webcam check pending owner)
-> **Next Ticket:** C46 — Experiment runner and manifest (`experiments/run.py`, `configs/`, `experiments/manifest.py`) — start of Gate 6 / Days 28–35
+> **Current Gate:** Gate 7 / Final Acceptance & Handover Complete (**`C01`–`C60` Verified**, manual physical webcam check & Private GitHub visibility switch pending owner)
+> **Next Ticket:** Owner Manual Sign-Off (`camera-manual.md`, IP Cell review, switch `VeriSpan` repo to Private before push)
 
 ---
 
@@ -118,8 +118,21 @@ Per `docs/MASTER_PLAN.md` (S04, S05) and the target architecture:
 | D25 | **C43** | Repair strategy & amortization policy | **PASS** | `packages/core/src/witness/strategy.ts`, `configs/pilot/repair_policy.json`; crossover + `ce <= cw` safety (`strategy.test.ts`) |
 | D26 | **C44** | Worker performance & memory budget | **PASS** | `packages/core/src/cacheBudget.ts`, `apps/web/src/workers/{witnessWorker,witnessWorkerClient}.ts`; LRU + `WorkerJobFence` (`workerClient.test.ts`) |
 | D27 | **C45** | G3–G4 repair and cost gate | **PASS** | [docs/gates/g3-g4.md](docs/gates/g3-g4.md), [evidence/repair/manifest.json](evidence/repair/manifest.json); 128×96 sweep + explicit negative strata |
-| D28–D35 | C46–C56 | Experiment runner, N01–N07 notebooks, frozen protocol, held-out run, Research gate | Pending | C45 |
-| D36–D42 | C57–C60 | Release QA, confidential claim chart, dossier, final handover | Pending | C56 |
+| D28 | **C46** | Experiment runner & manifest | **PASS** | `experiments/{run,manifest,workloads}.py`, `configs/{smoke,pilot/pilot}.json`, `test_runner.py` (`10/10` pytest + `c46_smoke_verified`, `c46_pilot_verified`) |
+| D28 | **C47** | N01 notebook: oracle correctness | **PASS** | `notebooks/N01_oracle.ipynb`; fresh-kernel execution (`8/8` shared differential cases `0` discrepancies, A-B-A rejected) |
+| D29 | **C48** | N02 notebook: ambiguity & coverage | **PASS** | `notebooks/N02_ambiguity.ipynb`, `evidence/notebooks/n02_ambiguity.png`; stratified Wilson CIs (`3,600` pilot rows) |
+| D29 | **C49** | N03 notebook: witness correctness | **PASS** | `notebooks/N03_witness.ipynb`; coverage & batch parity summary without filtering failure cases |
+| D30 | **C50** | N04 notebook: repair efficiency | **PASS** | `notebooks/N04_repair.ipynb`; separate JS/Node vs Python NumPy timings, negative sparse-query regime noted |
+| D30 | **C51** | N05 notebook: adverse events | **PASS** | `notebooks/N05_adversarial.ipynb`; interval permission toggles & A-B-A counters verified, no physical safety claim |
+| D31 | **C52** | N06 notebook: live AR telemetry | **PASS (Manual Capture Pending)** | `notebooks/N06_live_ar.ipynb`; explicitly rejects mocked telemetry, documents pending hardware checklist |
+| D32 | **C53** | Freeze protocol & held-out seeds | **PASS** | `experiments/configs/heldout.json`, [docs/protocol.md](docs/protocol.md); disjoint seeds `701..708`, pre-run SHA-256 `4900ff1870...` |
+| D33 | **C54** | Execute held-out benchmark | **PASS** | `evidence/heldout/heldout_v1/` (`5,760` attempts, `81` `latest` wrong vs `0` `exact` wrong, `0` skipped) |
+| D34 | **C55** | N07 notebook: inference & figures | **PASS** | `notebooks/N07_statistics.ipynb`, `evidence/notebooks/n07_heldout_effects.png`; scene bootstrap CI `[0.009549, 0.01875]`, Wilcoxon `p = 0.003906` |
+| D35 | **C56** | Research gate & reproducibility audit | **PASS** | [docs/gates/research.md](docs/gates/research.md), `evidence/audit/clean_repro_v1`; independent run `5,760/5,760` bit-identical logical rows |
+| D36–D37 | **C57** | Release hardening & visual QA | **PASS (Manual Webcam Pending)** | [docs/release-test.md](docs/release-test.md); headless Chromium `1440x900`, `720x450`, `390x844` + worker/crash & replay hardening |
+| D38 | **C58** | Confidential prior-art claim chart | **PASS (IP Review Pending)** | `docs/ip/{claim-chart,search-log}.md` (kept confidential under `docs/ip/`; external counsel search pending) |
+| D39–D40 | **C59** | Course demo & research dossier | **PASS** | [docs/demo.md](docs/demo.md), [docs/paper-outline.md](docs/paper-outline.md), `docs/ip/disclosure.md` |
+| D41–D42 | **C60** | Final acceptance & handover | **PASS (Conditional Scope)** | [RELEASE_NOTES.md](RELEASE_NOTES.md), [docs/handover.md](docs/handover.md), `evidence/final_manifest.json` |
 
 ---
 
@@ -159,7 +172,8 @@ Per `docs/MASTER_PLAN.md` (S04, S05) and the target architecture:
   - Exact consensus, footprints, sound join, adaptive witnesses & proofs (`C20`–`C26`, `C30`): `Tested synthetic` (`@verispan/core`: `33/33` tests across `12` test files)
   - Atomic commit owner, worker fencing, policy router & G1–G2 gate (`C27`–`C28`, `C31`–`C32`): `Tested` ([docs/gates/g1-g2.md](docs/gates/g1-g2.md), `commit.test.ts` `4/4`)
   - Dependency graph, dirty bounds, incremental repair, baselines, amortization strategy & fenced worker cache (`C39`–`C45`): `Tested synthetic` ([docs/gates/g3-g4.md](docs/gates/g3-g4.md), `@verispan/core` `16` test files / `39` tests, `oracle/batch.py` `8/8` pytest)
-  - Reproducible experiment runner & notebooks `N01`–`N07`: `Proposed`
+  - Reproducible experiment runner (`C46`), fresh-kernel notebooks `N01`–`N07` (`C47`–`C52`, `C55`), frozen held-out run (`C53`–`C54`, `5,760` rows, `0` exact wrong accepts), & reproducibility audit (`C56`): `Tested` (`pytest` `10/10`, [docs/gates/research.md](docs/gates/research.md))
+  - Release hardening (`C57`), confidential IP dossiers (`C58`–`C59`), & final handover (`C60`): `Implemented` / `Tested` (physical webcam hardware test, assistive screen-reader audit, professional IP search, and Private GitHub toggle pending owner)
 
 ---
 

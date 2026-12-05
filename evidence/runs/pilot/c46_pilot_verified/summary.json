@@ -1,0 +1,19 @@
+{
+  "totalAttempts": 3600,
+  "batchGridChecks": 10,
+  "adverseEventChecks": 5,
+  "logicalMetrics": {
+    "latestAcceptCount": 1440,
+    "latestWrongAcceptCount": 59,
+    "latestWrongRate": 0.016389,
+    "exactAcceptCount": 1288,
+    "exactWrongAcceptCount": 0,
+    "exactWrongRate": 0.0,
+    "batchScalarMismatches": 0
+  },
+  "pythonTimingMetricsMs": {
+    "medianExactEvalMs": 0.07735,
+    "p95ExactEvalMs": 0.2657349999999998,
+    "medianBatchNumpyMs": 0.17545
+  }
+}

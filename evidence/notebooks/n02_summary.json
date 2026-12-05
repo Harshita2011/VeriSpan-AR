@@ -1,0 +1,57 @@
+{
+  "blocker": {
+    "attempts": 720,
+    "latestWrongCount": 0,
+    "latestWrongWilsonCI": [
+      0.0,
+      0.0053
+    ],
+    "exactWrongCount": 0,
+    "exactAcceptCount": 40,
+    "sceneMeanLatestWrong": 0.0
+  },
+  "boundary": {
+    "attempts": 720,
+    "latestWrongCount": 0,
+    "latestWrongWilsonCI": [
+      0.0,
+      0.0053
+    ],
+    "exactWrongCount": 0,
+    "exactAcceptCount": 67,
+    "sceneMeanLatestWrong": 0.0
+  },
+  "empty": {
+    "attempts": 720,
+    "latestWrongCount": 0,
+    "latestWrongWilsonCI": [
+      0.0,
+      0.0053
+    ],
+    "exactWrongCount": 0,
+    "exactAcceptCount": 0,
+    "sceneMeanLatestWrong": 0.0
+  },
+  "interior": {
+    "attempts": 720,
+    "latestWrongCount": 49,
+    "latestWrongWilsonCI": [
+      0.0519,
+      0.0888
+    ],
+    "exactWrongCount": 0,
+    "exactAcceptCount": 561,
+    "sceneMeanLatestWrong": 0.06806
+  },
+  "secondary_target": {
+    "attempts": 720,
+    "latestWrongCount": 10,
+    "latestWrongWilsonCI": [
+      0.0076,
+      0.0254
+    ],
+    "exactWrongCount": 0,
+    "exactAcceptCount": 620,
+    "sceneMeanLatestWrong": 0.01389
+  }
+}

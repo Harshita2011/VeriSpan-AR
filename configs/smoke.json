@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "mode": "smoke",
+  "studyPartition": "exploratory",
+  "description": "Fast deterministic CPU smoke config for CI/runner sanity verification (C46).",
+  "seeds": [501, 502],
+  "gridSizes": [
+    [24, 18]
+  ],
+  "candidateCounts": [1, 3],
+  "shiftRadiiPx": [0, 2],
+  "filterRadiiPx": [0, 1],
+  "missingCandidateRates": [0.0, 0.2],
+  "trialsPerConfig": 4
+}

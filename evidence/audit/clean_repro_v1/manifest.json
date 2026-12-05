@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0.0",
+  "mode": "heldout",
+  "studyPartition": "heldout",
+  "createdAtUtc": "2026-12-05T14:12:42.900786+00:00",
+  "configPath": "experiments\\configs\\heldout.json",
+  "configSha256": "4900ff1870bf92598738829f02ead9b2ade721f0094cd0b4eb7e598854ee3754",
+  "environment": {
+    "os": "Windows 11 (AMD64)",
+    "python": "3.13.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "timingDomain": "python_cpu_oracle_and_numpy_only_not_browser",
+    "git": {
+      "commit": "dc13447cc35e483a973261ebd4dd4e7c3ffe15b2",
+      "branch": "main",
+      "workingTreeDirty": true
+    }
+  },
+  "summary": {
+    "totalAttempts": 5760,
+    "batchGridChecks": 16,
+    "adverseEventChecks": 8,
+    "logicalMetrics": {
+      "latestAcceptCount": 2304,
+      "latestWrongAcceptCount": 81,
+      "latestWrongRate": 0.014063,
+      "exactAcceptCount": 2071,
+      "exactWrongAcceptCount": 0,
+      "exactWrongRate": 0.0,
+      "batchScalarMismatches": 0
+    },
+    "pythonTimingMetricsMs": {
+      "medianExactEvalMs": 0.0702,
+      "p95ExactEvalMs": 0.22470500000000002,
+      "medianBatchNumpyMs": 0.1227
+    }
+  },
+  "checksums": {
+    "raw_attempts.csv": "3c0cc108b0cc3e9cbb73cf5325decb6a9bdea4c0a76b605843481a6e1fb8382e",
+    "raw_repair_batch.csv": "160e50e2f2e01b34307603e9fd62e75834e35560981c47bbb7c3de8a2e345ab3",
+    "raw_adverse_events.csv": "cf54b1fa1cdd949bc59518f09f8d40a0d190d784f57ed0649b124055c27d8ad0",
+    "summary.json": "f44ed84d3588abd4a7f9c14fbcc9192baacfed340162e1b1fce697de5d5c1747"
+  }
+}

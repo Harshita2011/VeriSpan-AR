@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "FINAL_ACCEPTANCE_CONDITIONAL_SCOPE",
+  "ticketsCompleted": "C01-C60",
+  "pendingOwnerActions": [
+    "Switch GitHub repo to Private before pushing",
+    "Run physical webcam marker capture (docs/checklists/camera-manual.md)",
+    "Institutional IP review of docs/ip/"
+  ],
+  "environment": {
+    "os": "Windows 11 (AMD64)",
+    "python": "3.13.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "timingDomain": "python_cpu_oracle_and_numpy_only_not_browser",
+    "git": {
+      "commit": "dc13447cc35e483a973261ebd4dd4e7c3ffe15b2",
+      "branch": "main",
+      "workingTreeDirty": true
+    }
+  },
+  "artifactSha256": {
+    "docs/MASTER_PLAN.md": "ef47592d99ac188fc53392f95d06eca97031c78f64e4c93109569da487a27ec8",
+    "AGENTS.md": "cbaa51c6faf6b4e86e0d11075eb8c7d6d1993ab1fa917c89b640e79cdcf571c4",
+    "PLANS.md": "5d8f4cf4cc2fe438f3a30caa459ad12f2798abc5d369c61415ce7dfb04f515e9",
+    "RELEASE_NOTES.md": "521747e0e8143423ef155eb824743f1ec4ead26ed5a2e2cdfd79142676d3096c",
+    "docs/protocol.md": "88badae6de139529fbe93b3176efb86dae645961ea11189a926d2a601b5ffd10",
+    "docs/proof.md": "c7840cd210d2504806138d8ac29c676ea0f774157f5985bcdc1979fb8def3f8d",
+    "docs/handover.md": "6dbeee175eeced96ba26f34d786623b0ebf3a46845da61f5e5fe2bb7a36386c2",
+    "docs/demo.md": "3dd17b93147bd7f99b3a50f94bb2f89b0c3fdcba1400172119de012ec6fd6431",
+    "docs/gates/g1-g2.md": "8b112a26e49a5096e1765ac881048cc294b4685750b8f54f8488b5e5acd3ae97",
+    "docs/gates/mvp.md": "f1c8c1f181592c47cb037c73a43b57df3453ab601fc82a7204a5c6aac740d63d",
+    "docs/gates/g3-g4.md": "ab51b5373a921a267a813c2c0b9c6de0968de5e69d8f06a9e0d2c7454473e8e7",
+    "docs/gates/research.md": "1570841690a0f5ec447a6ddc3a3e418606f1a7e90436ce96bb087de764346066",
+    "docs/release-test.md": "63c789c26f560889e5fa5bd1d480d40ad2adf7570f72960e623b18ea9524967a",
+    "experiments/configs/heldout.json": "b44fff420d1f4acb09a109a4ef345e02da859915615355055d7b376ffa630bfc",
+    "configs/smoke.json": "aa43734ef2614d00c2bc5c9c2472dd30da3350e6b089a5f1e652799e17f7ea06",
+    "configs/pilot/pilot.json": "cb31212a26354f53801daf4992b06866aec5b3d2b123de8cf762a7168d61fc29",
+    "configs/pilot/repair_policy.json": "70c2b5974f31e42af587a8e44e7ecedb9e1856ee973e51272a701fe3c7008aa1",
+    "evidence/heldout/heldout_v1/manifest.json": "9d8dfa7a0f48477d69fe3804a8f0f405cf6e99185056223461e1c3a86696620a",
+    "evidence/audit/audit_check.json": "fbe06016e66fd911082f7ec29a8ce712b849c59a94f799bd53ec58c44f618e42",
+    "evidence/notebooks/n07_summary.json": "72a7f170856d711f97dd2230b4f5af51a941a3baba06de139c8d74ccb293a777"
+  }
+}
