@@ -118,16 +118,51 @@ export function Replay({
   const [manifest, setManifest] = useState<TraceManifest | null>(null);
   const [events, setEvents] = useState<readonly TraceEvent[]>([]);
   const [stepIndex, setStepIndex] = useState<number>(0);
+  const [playing, setPlaying] = useState(false);
+  const [speedMultiplier, setSpeedMultiplier] = useState<0.5 | 1 | 2>(1);
+  const [eventFilter, setEventFilter] = useState<"all" | "commits" | "defers">("all");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
 
-  const activeDecision = summarizeReplayStep(events, stepIndex, manifest);
+  const visibleIndices = events
+    .map((evt, idx) => ({ evt, idx }))
+    .filter(({ evt }) => {
+      if (eventFilter === "all") return true;
+      if (eventFilter === "commits") return evt.type === "commit_result";
+      return evt.type === "commit_result" && evt.payload.outcome !== "ACCEPT";
+    })
+    .map(({ idx }) => idx);
+
+  const safeStepIndex =
+    visibleIndices.length === 0
+      ? 0
+      : visibleIndices.includes(stepIndex)
+        ? stepIndex
+        : visibleIndices[0]!;
+
+  const activeDecision = summarizeReplayStep(events, safeStepIndex, manifest);
 
   useEffect(() => {
     if (events.length > 0) {
-      onDecisionUpdate?.(summarizeReplayStep(events, stepIndex, manifest));
+      onDecisionUpdate?.(summarizeReplayStep(events, safeStepIndex, manifest));
     }
-  }, [events, manifest, onDecisionUpdate, stepIndex]);
+  }, [events, manifest, onDecisionUpdate, safeStepIndex]);
+
+  useEffect(() => {
+    if (!playing || visibleIndices.length <= 1) return;
+    const intervalMs = Math.round(650 / speedMultiplier);
+    const id = window.setInterval(() => {
+      setStepIndex((prev) => {
+        const currentPos = visibleIndices.indexOf(prev);
+        if (currentPos < 0 || currentPos >= visibleIndices.length - 1) {
+          setPlaying(false);
+          return visibleIndices[visibleIndices.length - 1] ?? prev;
+        }
+        return visibleIndices[currentPos + 1]!;
+      });
+    }, intervalMs);
+    return () => window.clearInterval(id);
+  }, [playing, speedMultiplier, visibleIndices]);
 
   const loadSample = () => {
     const sample = buildSampleReplayBundle();
@@ -177,12 +212,17 @@ export function Replay({
     setExportStatus(`Exported ${events.length} events (${bundle.eventsJsonl.length} chars JSONL, rawImageryIncluded=false).`);
   };
 
-  const steps: readonly TimelineStepMarker[] = events.map((evt, idx) => ({
-    index: idx,
-    monotonicMs: evt.monotonicMs,
-    label: `${evt.type} (#${idx + 1})`,
-    hasCommit: evt.type === "commit_result"
-  }));
+  const visibleSteps: readonly TimelineStepMarker[] = visibleIndices.map((origIdx, displayIdx) => {
+    const evt = events[origIdx]!;
+    return {
+      index: displayIdx,
+      monotonicMs: evt.monotonicMs,
+      label: `${evt.type} (#${origIdx + 1})`,
+      hasCommit: evt.type === "commit_result"
+    };
+  });
+
+  const activeDisplayIndex = Math.max(0, visibleIndices.indexOf(safeStepIndex));
 
   return (
     <div style={{ display: "grid", gap: "16px" }}>
@@ -255,18 +295,84 @@ export function Replay({
             </dl>
           </div>
 
-          <div className="panel-card">
-            <Timeline
-              steps={steps}
-              currentIndex={stepIndex}
-              playing={false}
-              onSelectIndex={setStepIndex}
-              onTogglePlay={() => {}}
-              onStepDelta={(d) =>
-                setStepIndex((prev) => Math.min(steps.length - 1, Math.max(0, prev + d)))
-              }
-              onReset={() => setStepIndex(0)}
-            />
+          <div className="panel-card" style={{ display: "grid", gap: "12px" }}>
+            <div className="control-strip" style={{ justifyContent: "space-between" }}>
+              <div className="control-strip" role="group" aria-label="Filter trace events">
+                <button
+                  type="button"
+                  className={eventFilter === "all" ? "btn btn--primary" : "btn"}
+                  onClick={() => setEventFilter("all")}
+                  style={{ minHeight: "34px", fontSize: "12px" }}
+                >
+                  All Events ({events.length})
+                </button>
+                <button
+                  type="button"
+                  className={eventFilter === "commits" ? "btn btn--primary" : "btn"}
+                  onClick={() => setEventFilter("commits")}
+                  style={{ minHeight: "34px", fontSize: "12px" }}
+                >
+                  Commits Only
+                </button>
+                <button
+                  type="button"
+                  className={eventFilter === "defers" ? "btn btn--primary" : "btn"}
+                  onClick={() => setEventFilter("defers")}
+                  style={{ minHeight: "34px", fontSize: "12px" }}
+                >
+                  Defers & Rejects
+                </button>
+              </div>
+              <div className="control-strip" role="group" aria-label="Playback speed">
+                {([0.5, 1, 2] as const).map((rate) => (
+                  <button
+                    key={rate}
+                    type="button"
+                    className={speedMultiplier === rate ? "btn btn--primary" : "btn"}
+                    onClick={() => setSpeedMultiplier(rate)}
+                    style={{ minHeight: "34px", fontSize: "12px", padding: "0 10px" }}
+                  >
+                    {rate}×
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {visibleSteps.length === 0 ? (
+              <p className="muted-note">No trace events match this filter.</p>
+            ) : (
+              <Timeline
+                steps={visibleSteps}
+                currentIndex={activeDisplayIndex}
+                playing={playing}
+                onSelectIndex={(displayIdx) => {
+                  setPlaying(false);
+                  const orig = visibleIndices[displayIdx];
+                  if (orig !== undefined) setStepIndex(orig);
+                }}
+                onTogglePlay={() => {
+                  if (activeDisplayIndex >= visibleSteps.length - 1) {
+                    const first = visibleIndices[0];
+                    if (first !== undefined) setStepIndex(first);
+                  }
+                  setPlaying((p) => !p);
+                }}
+                onStepDelta={(d) => {
+                  setPlaying(false);
+                  const nextDisplay = Math.min(
+                    visibleIndices.length - 1,
+                    Math.max(0, activeDisplayIndex + d)
+                  );
+                  const orig = visibleIndices[nextDisplay];
+                  if (orig !== undefined) setStepIndex(orig);
+                }}
+                onReset={() => {
+                  setPlaying(false);
+                  const first = visibleIndices[0];
+                  if (first !== undefined) setStepIndex(first);
+                }}
+              />
+            )}
           </div>
 
           <DecisionCard decision={activeDecision} />

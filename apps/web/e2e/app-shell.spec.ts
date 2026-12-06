@@ -1,6 +1,99 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("VeriSpan-AR End-to-End & Responsive QA (C06-C37)", () => {
+  test("root landing page renders Parisian architectural studio showcase in Light & Dark modes and routes to Studio", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    await expect(page.getByRole("heading", { name: /Frame-aware geometry for reliable AR selection\./i, level: 1 })).toBeVisible();
+    await expect(page.getByText("5,760", { exact: true })).toBeVisible();
+    await expect(page.getByText("0 / 5,760", { exact: true })).toBeVisible();
+
+    // Capture above-the-fold full-bleed hero frame after entrance transition settles
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: "../../test-results/landing-hero-1440x900.png" });
+
+    // Switch circular hero plate thumbnail and verify active state updates
+    const secondThumb = page.getByRole("button", { name: /Preview studio plate 2/i });
+    await secondThumb.click();
+    await expect(secondThumb).toHaveAttribute("aria-pressed", "true");
+
+    // Verify fixed nav starts over hero and morphs cleanly on scroll + scroll reveals trigger
+    await expect(page.locator("header.landing-nav")).toHaveClass(/landing-nav--over-hero/);
+    await page.getByRole("button", { name: "° Discover" }).click();
+    await page.waitForTimeout(600);
+    await expect(page.locator("header.landing-nav")).toHaveClass(/landing-nav--scrolled/);
+
+    // Walk scroll height so all IntersectionObserver & curtain reveals trigger cleanly
+    const docHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (const frac of [0.35, 0.65, 0.92]) {
+      await page.evaluate((y) => window.scrollTo(0, y), Math.round(docHeight * frac));
+      await page.waitForTimeout(350);
+    }
+    const revealedCount = await page.evaluate(
+      () => document.querySelectorAll('.arch-reveal[data-revealed="true"]').length
+    );
+    expect(revealedCount).toBeGreaterThanOrEqual(5);
+
+    // Verify all custom architectural images loaded with non-zero dimensions
+    const brokenImages = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("img"))
+        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .map((img) => img.getAttribute("src"))
+    );
+    expect(brokenImages).toEqual([]);
+
+    const overflowDesktop = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(overflowDesktop).toBe(false);
+    await page.screenshot({ path: "../../test-results/landing-1440x900.png", fullPage: true });
+
+    // Interactive Obsidian Sandbox presets + Adaptive vs Nominal mode
+    await page.getByRole("button", { name: "Edge Straddle" }).click();
+    await expect(page.getByText("DEFER · AMBIGUOUS CORRIDOR")).toBeVisible();
+    await page.getByRole("button", { name: "Nominal Single-Frame" }).click();
+    await expect(page.getByText("NOMINAL RISK · BLIND ALPHA")).toBeVisible();
+    await page.getByRole("button", { name: "Adaptive Witness" }).click();
+    await page.getByRole("button", { name: "Safe Alpha" }).click();
+    await expect(page.getByText("ACCEPT · PART ALPHA")).toBeVisible();
+
+    // Scroll back to top for lightbox & palette checks
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
+    await page.getByRole("button", { name: "Inspect Full Plate", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: /Architectural plate viewer/i })).toBeVisible();
+    await page.getByRole("button", { name: "Next →" }).click();
+    await page.getByRole("button", { name: "Close (Esc)" }).click();
+
+    await page.getByRole("button", { name: "Open workspace command index" }).click();
+    await expect(page.getByRole("dialog", { name: "Quick Studio Navigation Palette" })).toBeVisible();
+    await page.getByRole("button", { name: "Esc" }).click();
+
+    // Dark theme showcase screenshot
+    await page.getByRole("button", { name: /Toggle color theme/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.screenshot({ path: "../../test-results/landing-dark-1440x900.png", fullPage: true });
+    await page.getByRole("button", { name: /Toggle color theme/ }).click();
+
+    // Mobile 390x844 zero horizontal overflow on landing page
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflowMobile = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(overflowMobile).toBe(false);
+    await page.screenshot({ path: "../../test-results/landing-mobile-390x844.png", fullPage: true });
+
+    // Enter Studio CTA transitions cleanly into workspace
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole("button", { name: /Open Live AR Studio/ }).click();
+    await expect(page.getByRole("heading", { name: "AR Studio", level: 1 })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test("desktop 1440x900: Studio, Lab witness overlay pointer-through + Inspector + resize, Shelving, Replay JSONL", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
@@ -90,6 +183,9 @@ test.describe("VeriSpan-AR End-to-End & Responsive QA (C06-C37)", () => {
     await page.getByRole("button", { name: "Load Sample A-B-A Trace" }).click();
     await expect(page.getByText("Excluded (immutable snapshot refs only)")).toBeVisible();
     await expect(page.getByText("DEFER: CANDIDATE_CONFLICT")).toBeVisible();
+    await page.getByRole("button", { name: "Commits Only" }).click();
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: /All Events/ }).click();
 
     // Benchmarks remains strictly empty when no artifacts loaded, then loads verified manifests on demand
     await page.getByRole("button", { name: "Benchmarks" }).click();

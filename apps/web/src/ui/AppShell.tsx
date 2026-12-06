@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { UiDecisionSummary } from "./DecisionCard";
+import { LandingPage } from "./LandingPage";
+import { CommandPalette } from "./components/CommandPalette";
 import { InspectorPanel } from "./components/InspectorPanel";
 import { ErrorBoundary, MarkerStatus, ModeBadge } from "./components/StatusPrimitives";
 import { TimelineBar } from "./components/TimelineBar";
@@ -7,10 +9,12 @@ import { RouteContent } from "./pages/RouteViews";
 import { APP_ROUTES, resolveRouteFromPath, type AppRouteId } from "./routes";
 
 export function AppShell() {
+  const [showLanding, setShowLanding] = useState<boolean>(() => window.location.pathname === "/");
   const [routeId, setRouteId] = useState<AppRouteId>(() =>
     resolveRouteFromPath(window.location.pathname).id
   );
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [timelineCollapsed, setTimelineCollapsed] = useState(false);
@@ -26,7 +30,12 @@ export function AppShell() {
 
   useEffect(() => {
     const onPopState = () => {
-      setRouteId(resolveRouteFromPath(window.location.pathname).id);
+      if (window.location.pathname === "/") {
+        setShowLanding(true);
+      } else {
+        setShowLanding(false);
+        setRouteId(resolveRouteFromPath(window.location.pathname).id);
+      }
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -35,12 +44,53 @@ export function AppShell() {
   const navigateTo = useCallback((nextId: AppRouteId) => {
     const target = APP_ROUTES.find((r) => r.id === nextId);
     if (!target) return;
+    setShowLanding(false);
     setRouteId(nextId);
     setNavOpen(false);
     if (window.location.pathname !== target.path) {
       window.history.pushState({ routeId: nextId }, "", target.path);
     }
   }, []);
+
+  const navigateHome = useCallback(() => {
+    setShowLanding(true);
+    setNavOpen(false);
+    if (window.location.pathname !== "/") {
+      window.history.pushState({ landing: true }, "", "/");
+    }
+  }, []);
+
+  useEffect(() => {
+    const onGlobalKeyDown = (event: globalThis.KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+  }, []);
+
+  if (showLanding) {
+    return (
+      <>
+        <LandingPage
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+          onNavigate={navigateTo}
+          onOpenPalette={() => setPaletteOpen(true)}
+        />
+        <CommandPalette
+          open={paletteOpen}
+          theme={theme}
+          onClose={() => setPaletteOpen(false)}
+          onNavigate={navigateTo}
+          onNavigateHome={navigateHome}
+          onToggleTheme={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+        />
+      </>
+    );
+  }
 
   const handleNavKeyDown = (index: number, event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === "ArrowDown") {
@@ -71,11 +121,17 @@ export function AppShell() {
           >
             Menu
           </button>
-          <span className="brand-mark">
+          <button
+            type="button"
+            className="brand-mark"
+            onClick={navigateHome}
+            style={{ background: "transparent", border: "none", cursor: "pointer", padding: 0 }}
+            aria-label="VeriSpan-AR Overview"
+          >
             <span className="brand-mark__dot" aria-hidden="true" />
             <span>VeriSpan-AR</span>
             <span className="brand-mark__tag" aria-hidden="true">Spatial Witness Studio</span>
-          </span>
+          </button>
           <ModeBadge label={activeRoute.modeLabel} tone={activeRoute.modeTone} />
           <MarkerStatus status={decision?.trackingStatus ?? "NO_TRACKING"} />
         </div>
@@ -84,6 +140,14 @@ export function AppShell() {
           <span className="badge" aria-label="Current frame">
             Frame {decision?.frameId ?? "—"}
           </span>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setPaletteOpen(true)}
+            aria-label="Open quick workspace command palette"
+          >
+            Index ⌘K
+          </button>
           <button
             type="button"
             className="btn"
@@ -176,6 +240,15 @@ export function AppShell() {
       <TimelineBar
         collapsed={timelineCollapsed}
         onToggle={() => setTimelineCollapsed((c) => !c)}
+      />
+
+      <CommandPalette
+        open={paletteOpen}
+        theme={theme}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={navigateTo}
+        onNavigateHome={navigateHome}
+        onToggleTheme={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
       />
     </div>
   );
