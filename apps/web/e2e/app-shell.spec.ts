@@ -13,14 +13,21 @@ test.describe("VeriSpan-AR End-to-End & Responsive QA (C06-C37)", () => {
     await expect(page.getByText("Tracking: NO_TRACKING")).toBeVisible();
     await expect(page.getByText("Camera Not Started (Explicit Permission Required)")).toBeVisible();
 
-    // C12 + C36 synthetic marker tracking -> action -> loss -> reacquisition epoch check
+    // Toggle Marker #7 printable/downloadable SVG sheet
+    await page.getByRole("button", { name: "Show Marker #7" }).click();
+    await expect(page.getByRole("button", { name: "Download Marker SVG" })).toBeVisible();
+    await page.getByRole("button", { name: "Hide Marker #7" }).click();
+
+    // C12 + C36 synthetic marker tracking -> action -> loss -> reacquisition epoch check + telemetry export button
     await page.getByRole("button", { name: "Test Marker #7" }).click();
     await expect(page.getByText("Anchor: TRACKED (Epoch 1)")).toBeVisible();
+    await expect(page.getByText("Tracking: TRACKED")).toBeVisible();
     await page.getByRole("button", { name: "Control A · Confirm Target" }).click();
     await expect(page.getByText(/ACCEPT: EXACT_AGREEMENT|ACCEPT: VERIFIED/)).toBeVisible();
     await page.screenshot({ path: "../../test-results/c12-studio-anchored-1440x900.png", fullPage: true });
     await page.getByRole("button", { name: "Simulate Loss" }).click();
     await expect(page.getByText("Anchor: NO_TRACKING (Epoch 1)")).toBeVisible();
+    await expect(page.getByText("Export Telemetry JSONL (2)")).toBeEnabled();
     await page.getByRole("button", { name: "Test Marker #7" }).click();
     await expect(page.getByText("Anchor: TRACKED (Epoch 2)")).toBeVisible();
 
@@ -57,10 +64,14 @@ test.describe("VeriSpan-AR End-to-End & Responsive QA (C06-C37)", () => {
     await page.keyboard.press("ArrowDown");
     await expect(page.getByText("Computed witnesses only — never claims user intent.")).toBeVisible();
 
-    // C17 Timeline step check + screenshot
+    // C17 Timeline step check + side-by-side policy matrix + C31 ConfirmDialog linked fresh confirmation + screenshot
     await page.getByRole("button", { name: "Step Forward" }).click();
     await page.getByRole("button", { name: "Step Forward" }).click();
     await expect(page.getByText("Step 3 / 5 (600 ms)")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Side-by-side policy comparison" })).toBeVisible();
+    await page.getByRole("button", { name: "Request Fresh Confirmation" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).click();
     await page.screenshot({ path: "../../test-results/c33-lab-witness-1440x900.png", fullPage: true });
 
     // C33 Resize invalidation check
@@ -80,9 +91,31 @@ test.describe("VeriSpan-AR End-to-End & Responsive QA (C06-C37)", () => {
     await expect(page.getByText("Excluded (immutable snapshot refs only)")).toBeVisible();
     await expect(page.getByText("DEFER: CANDIDATE_CONFLICT")).toBeVisible();
 
-    // Benchmarks remains strictly empty when no artifacts loaded
+    // Benchmarks remains strictly empty when no artifacts loaded, then loads verified manifests on demand
     await page.getByRole("button", { name: "Benchmarks" }).click();
     await expect(page.getByText("No Measured Benchmark Artifacts Loaded")).toBeVisible();
+    await page.getByRole("button", { name: "Load Verified Held-Out Summary (C54/N07)" }).click();
+    await expect(page.getByText("Frozen Held-Out Benchmark Summary (C54 / N07)")).toBeVisible();
+    await expect(page.getByRole("img", { name: /Grouped bar chart comparing Latest Wrong Accepts/ })).toBeVisible();
+    await expect(page.getByText("81 / 5760 (1.41%)")).toBeVisible();
+    await page.screenshot({ path: "../../test-results/benchmarks-heldout-1440x900.png", fullPage: true });
+    await page.getByRole("button", { name: "Load Gate 5 Repair Sweep (C45)" }).click();
+    await expect(page.getByRole("img", { name: /Bar chart comparing Repair ms/ })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "small_local_patch" })).toBeVisible();
+
+    // Verify Dark Theme rendering on Lab desktop
+    await page.getByRole("button", { name: "Research Lab" }).click();
+    await page.getByRole("button", { name: /Toggle color theme/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.screenshot({ path: "../../test-results/dark-lab-1440x900.png", fullPage: true });
+    await page.getByRole("button", { name: /Toggle color theme/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+    // About & Scope architectural pillar & schematic verification
+    await page.getByRole("button", { name: "About & Scope" }).click();
+    await expect(page.getByRole("heading", { name: "VeriSpan-AR Architectural Specification" })).toBeVisible();
+    await expect(page.getByRole("img", { name: /One-way dependency architecture diagram/ })).toBeVisible();
+    await page.screenshot({ path: "../../test-results/about-architecture-1440x900.png", fullPage: true });
 
     await page.screenshot({ path: "../../test-results/c06-desktop-1440x900.png", fullPage: true });
     expect(errors).toEqual([]);

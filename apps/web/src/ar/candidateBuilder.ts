@@ -1,8 +1,6 @@
 import {
   ImmutableFrameStore,
-  buildExactConsensusPixelMap,
-  evaluateDiscreteCandidateConsensus,
-  queryExactConsensusPixelMap,
+  evaluateExactConsensusAtPixel,
   type SnapshotIdentityEntry
 } from "@verispan/core";
 import {
@@ -332,28 +330,21 @@ export class LiveAdapterCandidateBuilder {
       };
     }
 
-    const res = evaluateDiscreteCandidateConsensus(
-      this.store,
-      built.candidateSet,
-      Math.floor(params.px),
-      Math.floor(params.py)
-    );
-    const mapRes = buildExactConsensusPixelMap(this.store, built.candidateSet, built.latestFrame.viewport);
-    const cell = mapRes.ok
-      ? queryExactConsensusPixelMap(mapRes.map, Math.floor(params.px), Math.floor(params.py))
-      : null;
+    const px = Math.floor(params.px);
+    const py = Math.floor(params.py);
+    const exactRes = evaluateExactConsensusAtPixel(this.store, built.candidateSet, px, py);
 
     return {
-      outcome: res.outcome,
-      reason: res.outcome === "ACCEPT" ? "EXACT_AGREEMENT" : (cell?.reason ?? "CANDIDATE_CONFLICT"),
-      identity: res.identity ? { id: res.identity.id, generation: res.identity.generation } : null,
+      outcome: exactRes.outcome,
+      reason: exactRes.reason,
+      identity: exactRes.identity ? { id: exactRes.identity.id, generation: exactRes.identity.generation } : null,
       uncertaintyModel: built.uncertaintyModel,
       candidateCount: built.candidateSet.candidates.length,
       candidateSet: built.candidateSet,
       detail:
-        res.outcome === "ACCEPT"
+        exactRes.outcome === "ACCEPT"
           ? `Verified consensus across ${built.candidateSet.candidates.length} candidates (${built.uncertaintyModel}; ${built.timestampDisclaimer}).`
-          : `Deferred (${cell?.reason ?? "CANDIDATE_CONFLICT"}) under ${built.uncertaintyModel} bounds.`
+          : `Deferred (${exactRes.reason}) under ${built.uncertaintyModel} bounds.`
     };
   }
 }

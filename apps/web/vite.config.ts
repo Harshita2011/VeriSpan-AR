@@ -28,6 +28,22 @@ function jsAruco2EsmBridge(): Plugin {
 
 export default defineConfig({
   plugins: [jsAruco2EsmBridge(), react()],
+  build: {
+    chunkSizeWarningLimit: 560,
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules/three")) {
+            return "vendor-three";
+          }
+          if (id.includes("node_modules/react")) {
+            return "vendor-react";
+          }
+          return undefined;
+        }
+      }
+    }
+  },
   server: {
     host: "127.0.0.1",
     port: 5173

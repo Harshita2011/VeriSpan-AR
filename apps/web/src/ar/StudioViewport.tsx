@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { SCHEMA_VERSION, type TraceEvent, type TraceManifest } from "@verispan/schema";
+import { exportReplayJsonl } from "../replay/io";
 import type { UiDecisionSummary } from "../ui/DecisionCard";
 import { ModeBadge } from "../ui/components/StatusPrimitives";
 import {
@@ -41,6 +43,10 @@ export function StudioViewport({
     "IDLE"
   );
   const [showMarkerSheet, setShowMarkerSheet] = useState(false);
+  const [telemetryCount, setTelemetryCount] = useState(0);
+  const [exportStatus, setExportStatus] = useState<string | null>(null);
+  const telemetryLogRef = useRef<TraceEvent[]>([]);
+  const liveTickRef = useRef<number>(0);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -139,13 +145,28 @@ export function StudioViewport({
             { width: cap.width, height: cap.height, data: img.data },
             intrinsics
           );
-          candidateBuilder.recordTrackedFrame({
+          const nowMs = Math.round(performance.now());
+          const frameRec = candidateBuilder.recordTrackedFrame({
             sessionId: "studio-live",
-            monotonicSubmitMs: Math.round(performance.now()),
+            monotonicSubmitMs: nowMs,
             viewport: { width: cap.width, height: cap.height, dpr: 1 },
             anchorSnapshot: nextSnap,
             calibrationMode: "approximate"
           });
+          liveTickRef.current += 1;
+          if (frameRec && liveTickRef.current % 10 === 1) {
+            telemetryLogRef.current.push({
+              schemaVersion: SCHEMA_VERSION,
+              eventId: `evt-live-f-${telemetryLogRef.current.length + 1}`,
+              monotonicMs: nowMs,
+              type: "frame_submit",
+              payload: frameRec
+            });
+            if (telemetryLogRef.current.length > 240) {
+              telemetryLogRef.current.splice(0, telemetryLogRef.current.length - 240);
+            }
+            setTelemetryCount(telemetryLogRef.current.length);
+          }
           setAnchorState(nextSnap);
           setFrameSourceLabel("LIVE_CAMERA");
           drawOverlay(nextSnap, cap.width, cap.height);
@@ -176,6 +197,7 @@ export function StudioViewport({
       outcome: "IDLE",
       reason: "NO_TRACKING",
       sourceMode: "IDLE",
+      trackingStatus: "STOPPED",
       frameId: null,
       poseEpoch: resetSnap.poseEpoch,
       candidateCount: 0,
@@ -184,6 +206,54 @@ export function StudioViewport({
       coordinateLabel: "—",
       detail: resetSnap.detail
     });
+  };
+
+  const appendTelemetry = (event: TraceEvent) => {
+    const log = telemetryLogRef.current;
+    log.push(event);
+    if (log.length > 240) {
+      log.splice(0, log.length - 240);
+    }
+    setTelemetryCount(log.length);
+  };
+
+  const handleExportTelemetry = () => {
+    const events = telemetryLogRef.current;
+    if (events.length === 0) return;
+    const isLive = events.some(
+      (e) => e.type === "frame_submit" && e.payload.calibrationMode !== "simulated"
+    );
+    const manifest: TraceManifest = {
+      schemaVersion: SCHEMA_VERSION,
+      sessionId: isLive ? "studio-live-capture" : "studio-synthetic-capture",
+      mode: isLive ? "live_camera" : "simulated_lab",
+      evidenceLevel: isLive ? "tested_live_camera" : "tested_synthetic",
+      exploratoryOrHeldout: "exploratory",
+      createdAtIso: new Date().toISOString(),
+      rawImageryIncluded: false,
+      eventCount: events.length
+    };
+    const bundle = exportReplayJsonl({ manifest, events });
+    const blob = new Blob([bundle.eventsJsonl + "\n"], { type: "application/x-ndjson" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${manifest.sessionId}.jsonl`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setExportStatus(`Exported ${events.length} telemetry events to ${manifest.sessionId}.jsonl (raw imagery excluded).`);
+  };
+
+  const handleDownloadMarkerSvg = () => {
+    const svg = generateMarkerSvg(7, "ARUCO_MIP_36h12");
+    const blob = new Blob([svg], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "verispan-aruco-mip-36h12-id7.svg";
+    a.click();
+    URL.revokeObjectURL(url);
+    setExportStatus("Downloaded printable vector Marker #7 (verispan-aruco-mip-36h12-id7.svg).");
   };
 
   const handleSyntheticMarkerSmoke = () => {
@@ -202,13 +272,22 @@ export function StudioViewport({
       markerSizeMeters: 0.12
     });
     const nextSnap = anchorCtrl.processFrame(rgba, intrinsics);
-    candidateBuilder.recordTrackedFrame({
+    const frameRec = candidateBuilder.recordTrackedFrame({
       sessionId: "studio-synthetic",
-      monotonicSubmitMs: Math.round(performance.now()),
+      monotonicSubmitMs: telemetryLogRef.current.length * 33,
       viewport: { width: w, height: h, dpr: 1 },
       anchorSnapshot: nextSnap,
-      calibrationMode: "approximate"
+      calibrationMode: "simulated"
     });
+    if (frameRec) {
+      appendTelemetry({
+        schemaVersion: SCHEMA_VERSION,
+        eventId: `evt-f-${telemetryLogRef.current.length + 1}`,
+        monotonicMs: frameRec.monotonicSubmitMs,
+        type: "frame_submit",
+        payload: frameRec
+      });
+    }
     setAnchorState(nextSnap);
     setFrameSourceLabel("SYNTHETIC_FRAME");
     drawOverlay(nextSnap, w, h);
@@ -216,6 +295,7 @@ export function StudioViewport({
       outcome: nextSnap.status === "TRACKED" ? "IDLE" : "DEFER",
       reason: nextSnap.reason ?? "VERIFIED",
       sourceMode: "SYNTHETIC_FRAME",
+      trackingStatus: nextSnap.status === "TRACKED" ? "TRACKED" : "NO_TRACKING",
       frameId: `marker-7-ep-${nextSnap.poseEpoch}`,
       poseEpoch: nextSnap.poseEpoch,
       candidateCount: nextSnap.status === "TRACKED" ? 1 : 0,
@@ -236,12 +316,26 @@ export function StudioViewport({
       markerSizeMeters: 0.12
     });
     const nextSnap = anchorCtrl.processFrame({ width: w, height: h, data: blank }, intrinsics);
+    const ms = telemetryLogRef.current.length * 33;
+    appendTelemetry({
+      schemaVersion: SCHEMA_VERSION,
+      eventId: `evt-loss-${telemetryLogRef.current.length + 1}`,
+      monotonicMs: ms,
+      type: "tracking_state",
+      payload: {
+        poseEpoch: nextSnap.poseEpoch,
+        trackingValid: false,
+        monotonicMs: ms,
+        reason: "NO_TRACKING"
+      }
+    });
     setAnchorState(nextSnap);
     drawOverlay(nextSnap, w, h);
     onDecisionUpdate?.({
       outcome: "DEFER",
       reason: nextSnap.reason ?? "NO_TRACKING",
       sourceMode: frameSourceLabel === "LIVE_CAMERA" ? "LIVE_CAMERA" : "SYNTHETIC_FRAME",
+      trackingStatus: "NO_TRACKING",
       frameId: null,
       poseEpoch: nextSnap.poseEpoch,
       candidateCount: 0,
@@ -287,6 +381,7 @@ export function StudioViewport({
       outcome: finalOutcome,
       reason: finalReason,
       sourceMode: frameSourceLabel === "LIVE_CAMERA" ? "LIVE_CAMERA" : "SYNTHETIC_FRAME",
+      trackingStatus: anchorState.status === "TRACKED" ? "TRACKED" : "NO_TRACKING",
       frameId: `marker-7-ep-${decision.poseEpoch}`,
       poseEpoch: decision.poseEpoch,
       candidateCount: candidateEval?.candidateCount ?? (anchorState.status === "TRACKED" ? 1 : 0),
@@ -333,12 +428,26 @@ export function StudioViewport({
         <button type="button" className="btn" onClick={() => setShowMarkerSheet((v) => !v)}>
           {showMarkerSheet ? "Hide Marker #7" : "Show Marker #7"}
         </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={handleExportTelemetry}
+          disabled={telemetryCount === 0}
+        >
+          Export Telemetry JSONL ({telemetryCount})
+        </button>
         <ModeBadge label={`Camera: ${camState.status.toUpperCase()}`} tone={cameraTone(camState.status)} />
         <ModeBadge
           label={`Anchor: ${anchorState.status} (Epoch ${anchorState.poseEpoch})`}
           tone={anchorState.status === "TRACKED" ? "teal" : "amber"}
         />
       </div>
+
+      {exportStatus && (
+        <div className="panel-card" role="status">
+          <span className="muted-note">{exportStatus}</span>
+        </div>
+      )}
 
       {anchorState.pose?.calibrationMode === "approximate" && (
         <div className="panel-card" role="status">
@@ -420,9 +529,12 @@ export function StudioViewport({
           />
           <div>
             <strong>Printable / Screen Marker #7 (ARUCO_MIP_36h12)</strong>
-            <p className="muted-note">
+            <p className="muted-note" style={{ marginBottom: "8px" }}>
               Display this marker on another screen or print on paper (`0.12 m` assumed default size) and point your webcam at it after clicking Start Camera.
             </p>
+            <button type="button" className="btn" onClick={handleDownloadMarkerSvg}>
+              Download Marker SVG
+            </button>
           </div>
         </div>
       )}

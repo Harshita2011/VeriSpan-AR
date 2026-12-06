@@ -6,6 +6,7 @@ import {
   evaluateDiscreteCandidateConsensus,
   pickFromFrameStore,
   queryAdaptiveWitnessTree,
+  selectRepairExecutionStrategy,
   type SnapshotIdentityEntry
 } from "@verispan/core";
 import { SCHEMA_VERSION, type FrameRecord, type PolicyKind } from "@verispan/schema";
@@ -19,6 +20,7 @@ import {
 } from "../render/assembly";
 import { renderAssemblyIdDepthFrame } from "../render/renderFrame";
 import { DEFAULT_SHELVING_SPEC } from "../render/shelving";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { DecisionCard, type UiDecisionSummary } from "./DecisionCard";
 import { WitnessOverlay } from "./WitnessOverlay";
 import { collectLeafWitnesses } from "./witnessHelpers";
@@ -52,6 +54,8 @@ export function Lab({
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
   const [queryNorm, setQueryNorm] = useState<{ x: number; y: number }>(abaFixture.targetCoordinateNorm);
+  const [confirmOpen, setConfirmOpen] = useState<boolean>(false);
+  const [linkedConfirmNote, setLinkedConfirmNote] = useState<string | null>(null);
 
   const activeSpec = sceneKind === "shelving" ? DEFAULT_SHELVING_SPEC : assemblySpec;
 
@@ -235,6 +239,30 @@ export function Lab({
       };
     }
 
+    // Side-by-side policy comparison across all 4 policies on identical frame & coordinate
+    const latestPick = pickFromFrameStore(store, {
+      policy: "latest",
+      frameId: current.frameRecord.frameId,
+      coordinate: { kind: "pixel", x: px + 0.5, y: py + 0.5 }
+    });
+    const histPick = pickFromFrameStore(store, {
+      policy: "historical",
+      frameId: delayed.frameRecord.frameId,
+      coordinate: { kind: "pixel", x: px + 0.5, y: py + 0.5 }
+    });
+    const exactEval = evaluateDiscreteCandidateConsensus(store, cset, px, py);
+    const witnessEval = queryAdaptiveWitnessTree(witnessTree, store, cset, px, py, {
+      fallbackEnabled: true,
+      budgetMs: 12
+    });
+
+    const policyMatrix = [
+      { label: "Latest Frame", outcome: latestPick.outcome, reason: latestPick.reason, target: latestPick.identity?.id ?? "—" },
+      { label: "Historical Frame", outcome: histPick.outcome, reason: histPick.reason, target: histPick.identity?.id ?? "—" },
+      { label: "Exact Consensus", outcome: exactEval.outcome, reason: exactEval.outcome === "ACCEPT" ? "EXACT_AGREEMENT" : "CANDIDATE_CONFLICT", target: exactEval.identity?.id ?? "—" },
+      { label: "Adaptive Witness", outcome: witnessEval.outcome, reason: witnessEval.reason, target: witnessEval.identity?.id ?? "—" }
+    ] as const;
+
     // Post-evaluation realized oracle check (never exposed to decision engine above!)
     const realizedSampleIdx =
       Math.min(
@@ -255,9 +283,33 @@ export function Lab({
       else realizedLabel = realizedSnap.snapshot.entries[slot - 1]?.id ?? "UNKNOWN";
     }
 
+    const stratSparse = selectRepairExecutionStrategy({
+      hasPriorCache: true,
+      dirtyFraction: 0.05,
+      globalInvalidated: false,
+      expectedQueriesUntilNextUpdate: 1,
+      candidateCount: cset.candidates.length
+    });
+    const stratDense = selectRepairExecutionStrategy({
+      hasPriorCache: true,
+      dirtyFraction: 0.05,
+      globalInvalidated: false,
+      expectedQueriesUntilNextUpdate: 40,
+      candidateCount: cset.candidates.length
+    });
+
     return {
       currentState: current.state,
       witnessTree,
+      policyMatrix,
+      telemetrySummary: {
+        nodes: witnessTree.nodeCount,
+        leaves: witnessTree.leafCount,
+        certifiedLeaves: witnessTree.certifiedLeafCount,
+        buildMs: witnessTree.buildMs,
+        strategyAtQ1: stratSparse.mode,
+        strategyAtQ40: stratDense.mode
+      },
       decision: {
         ...decision,
         realizedLabel: `${realizedLabel} (shift=${isolatedStep.realizedTruth.realizedDx} px)`
@@ -438,6 +490,83 @@ export function Lab({
       </div>
 
       <DecisionCard decision={evaluated.decision} />
+
+      {evaluated.decision.outcome === "DEFER" && (
+        <div className="panel-card control-strip" role="region" aria-label="Fresh confirmation action">
+          <span className="muted-note">
+            Deferred ({evaluated.decision.reason}) under simulated delay={delayFrames}, shift=±{shiftRadiusPx} px.
+          </span>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => setConfirmOpen(true)}
+          >
+            Request Fresh Confirmation
+          </button>
+        </div>
+      )}
+
+      {linkedConfirmNote && (
+        <div className="panel-card" role="status">
+          <span className="muted-note">{linkedConfirmNote}</span>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={confirmOpen}
+        deferredRequestId={`req-lab-s${seed}-f${stepIndex + 1}`}
+        reasonCode={evaluated.decision.reason}
+        targetLabel={evaluated.decision.coordinateLabel}
+        onConfirmFresh={() => {
+          setConfirmOpen(false);
+          setDelayFrames(0);
+          setShiftRadiusPx(0);
+          setLinkedConfirmNote(
+            `Confirmed linked fresh request from req-lab-s${seed}-f${stepIndex + 1} (delay=0, shift=0 px).`
+          );
+        }}
+        onCancel={() => setConfirmOpen(false)}
+      />
+
+      <section className="panel-card" aria-label="Side-by-side policy comparison">
+        <h2 style={{ margin: "0 0 8px 0", fontSize: "15px" }}>
+          Policy Comparison Matrix (Same Step & Pixel)
+        </h2>
+        <div style={{ overflowX: "auto" }}>
+          <table className="spec-table">
+            <thead>
+              <tr>
+                <th>Policy</th>
+                <th>Outcome</th>
+                <th>Reason</th>
+                <th>Target</th>
+              </tr>
+            </thead>
+            <tbody>
+              {evaluated.policyMatrix.map((row) => (
+                <tr key={row.label}>
+                  <td style={{ fontWeight: 600 }}>{row.label}</td>
+                  <td>{row.outcome}</td>
+                  <td style={{ fontFamily: "monospace" }}>{row.reason}</td>
+                  <td>{row.target}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <dl className="kv-list" style={{ marginTop: "12px", paddingTop: "10px", borderTop: "1px solid var(--border-subtle)" }}>
+          <dt>Quadtree Nodes / Leaves (Certified)</dt>
+          <dd>
+            {evaluated.telemetrySummary.nodes} / {evaluated.telemetrySummary.leaves} ({evaluated.telemetrySummary.certifiedLeaves})
+          </dd>
+          <dt>Tree Build Latency (Browser CPU)</dt>
+          <dd>{evaluated.telemetrySummary.buildMs.toFixed(2)} ms</dd>
+          <dt>Amortization Strategy (Q=1 vs Q=40 @ 5% dirty)</dt>
+          <dd>
+            {evaluated.telemetrySummary.strategyAtQ1} vs {evaluated.telemetrySummary.strategyAtQ40}
+          </dd>
+        </dl>
+      </section>
     </div>
   );
 }

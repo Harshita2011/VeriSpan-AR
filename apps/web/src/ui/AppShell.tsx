@@ -74,9 +74,10 @@ export function AppShell() {
           <span className="brand-mark">
             <span className="brand-mark__dot" aria-hidden="true" />
             <span>VeriSpan-AR</span>
+            <span className="brand-mark__tag" aria-hidden="true">Spatial Witness Studio</span>
           </span>
           <ModeBadge label={activeRoute.modeLabel} tone={activeRoute.modeTone} />
-          <MarkerStatus status="NO_TRACKING" />
+          <MarkerStatus status={decision?.trackingStatus ?? "NO_TRACKING"} />
         </div>
 
         <div className="top-bar__group">
@@ -125,6 +126,9 @@ export function AppShell() {
                     onClick={() => navigateTo(route.id)}
                     onKeyDown={(e) => handleNavKeyDown(idx, e)}
                   >
+                    <span className="nav-link__num" aria-hidden="true">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
                     <span>{route.label}</span>
                   </button>
                 </li>
@@ -137,10 +141,18 @@ export function AppShell() {
           <div className="sr-only" aria-live="polite">
             Active workspace: {activeRoute.label}. {activeRoute.modeLabel}.
           </div>
-          <div className="panel-card">
-            <h1 style={{ margin: "0 0 4px 0", fontSize: "18px" }}>{activeRoute.label}</h1>
-            <p className="muted-note">{activeRoute.summary}</p>
-          </div>
+          <header className="studio-masthead">
+            <div>
+              <p className="studio-masthead__eyebrow">
+                {`Section ${String(APP_ROUTES.findIndex((r) => r.id === activeRoute.id) + 1).padStart(2, "0")} / 06 · ${activeRoute.modeLabel}`}
+              </p>
+              <h1 className="studio-masthead__title">{activeRoute.label}</h1>
+              <p className="studio-masthead__summary">{activeRoute.summary}</p>
+            </div>
+            <span className="badge" aria-hidden="true">
+              LOCAL · CPU VERIFIED
+            </span>
+          </header>
           <ErrorBoundary>
             <RouteContent
               routeId={routeId}

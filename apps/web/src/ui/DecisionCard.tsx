@@ -24,8 +24,9 @@ export interface UiDecisionSummary {
   readonly generation: number | null;
   readonly coordinateLabel: string;
   readonly detail: string;
-  readonly realizedLabel?: string | null;
-  readonly witness?: UiWitnessInspection | null;
+  readonly realizedLabel?: string | null | undefined;
+  readonly witness?: UiWitnessInspection | null | undefined;
+  readonly trackingStatus?: "NO_TRACKING" | "TRACKED" | "STOPPED" | undefined;
 }
 
 function outcomeTone(outcome: UiDecisionSummary["outcome"]): "teal" | "amber" | "red" | "neutral" {
@@ -42,14 +43,18 @@ function outcomeTone(outcome: UiDecisionSummary["outcome"]): "teal" | "amber" | 
 }
 
 export function DecisionCard({ decision }: { decision: UiDecisionSummary }) {
+  const tone = outcomeTone(decision.outcome);
   return (
-    <section className="panel-card" aria-label="Interaction decision summary">
+    <section
+      className={`panel-card panel-card--accent-${tone}`}
+      aria-label="Interaction decision summary"
+    >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
         <h2 style={{ margin: 0, fontSize: "15px" }}>Decision</h2>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           <ModeBadge
             label={`${decision.outcome}: ${decision.reason}`}
-            tone={outcomeTone(decision.outcome)}
+            tone={tone}
           />
           <ModeBadge
             label={`Source: ${decision.sourceMode}`}

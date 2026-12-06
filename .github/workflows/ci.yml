@@ -58,8 +58,13 @@ jobs:
       - name: Build production web bundle
         run: npm run build
 
-      - name: Run independent Python oracle tests (Pytest)
-        run: .venv/bin/python -m pytest oracle
+      - name: Install Playwright Chromium & run E2E suite
+        run: |
+          npx --prefix apps/web playwright install chromium --with-deps
+          npm run test:e2e
+
+      - name: Run Python oracle and experiment runner tests (Pytest)
+        run: .venv/bin/python -m pytest oracle experiments/tests -v
 
       - name: Publish CI step summary
         if: always()
